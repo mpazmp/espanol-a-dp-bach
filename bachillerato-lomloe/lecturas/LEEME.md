@@ -11,7 +11,8 @@ bachillerato-lomloe/
     ├── LEEME.md                    ← este archivo
     ├── arbol-de-la-ciencia/
     │   └── index.html              ← Baroja (publicado)
-    ├── la-realidad-y-el-deseo/     ← Cernuda (pendiente)
+    ├── la-realidad-y-el-deseo/
+    │   └── index.html              ← Cernuda (publicado)
     ├── la-casa-de-bernarda-alba/   ← Lorca (pendiente)
     └── el-cuarto-de-atras/         ← Martín Gaite (pendiente)
 ```
@@ -29,3 +30,8 @@ bachillerato-lomloe/
 
 - Portada: `https://mpazmp.github.io/espanol-a-dp-bach/bachillerato-lomloe/lecturas/`
 - El árbol de la ciencia: `https://mpazmp.github.io/espanol-a-dp-bach/bachillerato-lomloe/lecturas/arbol-de-la-ciencia/`
+- La realidad y el deseo: `https://mpazmp.github.io/espanol-a-dp-bach/bachillerato-lomloe/lecturas/la-realidad-y-el-deseo/`
+
+## Cernuda: antología de clase
+
+Los 40 poemas no están en GitHub. Están en un documento de Google Drive («Cernuda · La realidad y el deseo · Antología de clase (40 poemas)»), compartido solo con el dominio del colegio. Cada ficha de la página enlaza a su poema dentro de ese documento.

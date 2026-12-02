@@ -38,6 +38,8 @@ h1, h2, h3, .titulo, .panel-titulo { font-family: 'Playfair Display', Georgia, s
 /* Cabecera */
 .cabecera { background: var(--azul); color: var(--blanco); }
 .cabecera-in { max-width: 920px; margin: 0 auto; padding: 28px 16px 0; }
+.volver { display: inline-block; color: rgba(255,255,255,.8); font-size: 14px; text-decoration: none; margin-bottom: 10px; }
+.volver:hover { color: #fff; text-decoration: underline; }
 .eyebrow { color: #7fdce4; text-transform: uppercase; letter-spacing: .08em; font-size: 13px; font-weight: 600; margin: 0 0 6px; }
 .titulo { font-size: clamp(26px, 5vw, 38px); line-height: 1.15; margin: 0 0 8px; font-weight: 700; }
 .subtitulo { margin: 0 0 18px; color: rgba(255,255,255,.85); max-width: 680px; }
@@ -88,6 +90,12 @@ mark.marcador { background: #f6e6c4; color: inherit; padding: 0 2px; border-radi
 .card-titulo { margin-top: 0; }
 
 .item-cita { font-style: italic; margin-bottom: 8px; background: var(--blanco); border-left: 4px solid var(--oro); padding: 12px 14px; }
+
+/* Claves desplegables */
+.claves { background: #f6f1e6; border: 1.5px dashed var(--oro); border-radius: 4px; padding: 8px 14px; margin: 6px 0 16px; }
+.claves summary { cursor: pointer; font-weight: 700; color: #8a6420; }
+.claves[open] summary { margin-bottom: 8px; }
+.claves .lista { margin-bottom: 4px; }
 
 .boton {
   display: inline-block; background: var(--terracota); color: var(--blanco); border: 0; border-radius: 4px;
@@ -172,8 +180,8 @@ mark.marcador { background: #f6e6c4; color: inherit; padding: 0 2px; border-radi
   var LIBROS = [
     { genero: 'Novela', titulo: 'El árbol de la ciencia', autor: 'Pío Baroja (1911)', url: 'arbol-de-la-ciencia/',
       desc: 'Andrés Hurtado, el conocimiento frente a la vida y el problema de España.' },
-    { genero: 'Poesía', titulo: 'La realidad y el deseo', autor: 'Luis Cernuda', url: null,
-      desc: 'El conflicto entre el deseo y la realidad en la obra poética de Cernuda.' },
+    { genero: 'Poesía', titulo: 'La realidad y el deseo', autor: 'Luis Cernuda (antología, 1924-1962)', url: 'la-realidad-y-el-deseo/',
+      desc: 'El conflicto entre el deseo y la realidad en 40 poemas: diez sesiones de repaso y simulacros.' },
     { genero: 'Teatro', titulo: 'La casa de Bernarda Alba', autor: 'Federico García Lorca (1936)', url: null,
       desc: 'Autoridad, deseo y libertad en el último drama de Lorca.' },
     { genero: 'Novela', titulo: 'El cuarto de atrás', autor: 'Carmen Martín Gaite (1978)', url: null,
