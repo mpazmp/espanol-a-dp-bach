@@ -1,0 +1,178 @@
+/**
+ * Registro de respuestas · Luis Cernuda, «La realidad y el deseo» · 2º de Bachillerato
+ * Colegio Las Chapas · Departamento de Lengua Castellana y Literatura
+ *
+ * Este script va unido a la hoja «Cernuda 2º Bach · Respuestas de las alumnas».
+ * Recibe lo que escriben las alumnas en la página de la lectura y lo ordena en cuatro pestañas:
+ *   Resumen     → una fila por alumna: accesos, respuestas y poemas trabajados
+ *   Respuestas  → una fila por pregunta y alumna (siempre la última versión)
+ *   Accesos     → cada vez que una alumna abre la página y se identifica
+ *   Alumnas     → nombre, grupo y código de cada alumna (para que nadie escriba en nombre de otra)
+ *
+ * Instalación (una sola vez):
+ *   1. En la hoja: Extensiones > Apps Script. Borra lo que haya y pega este código. Guarda.
+ *   2. Elige la función «configurar» en el menú de arriba y pulsa Ejecutar. Acepta los permisos.
+ *   3. Implementar > Nueva implementación > tipo «Aplicación web».
+ *        Ejecutar como: Yo. Quién tiene acceso: Cualquier usuario.
+ *   4. Copia la URL que termina en /exec y pégala en la página (variable ENDPOINT).
+ */
+
+var HOJAS = {
+  'Resumen': ['Alumna', 'Grupo', 'Último acceso', 'Accesos', 'Respuestas', 'Nº de poemas', 'Poemas trabajados'],
+  'Respuestas': ['Última modificación', 'Alumna', 'Grupo', 'Sesión', 'Poema', 'Apartado', 'Respuesta', 'Palabras', 'Id'],
+  'Accesos': ['Fecha', 'Alumna', 'Grupo', 'Acción', 'Respuestas enviadas'],
+  'Alumnas': ['Alta', 'Alumna', 'Grupo', 'Código', 'Id']
+};
+
+function configurar() {
+  var libro = SpreadsheetApp.getActiveSpreadsheet();
+  Object.keys(HOJAS).forEach(function (nombre) { hoja_(nombre); });
+  var sobrante = libro.getSheetByName('Hoja 1') || libro.getSheetByName('Sheet1');
+  if (sobrante && libro.getSheets().length > 1) libro.deleteSheet(sobrante);
+  libro.setActiveSheet(libro.getSheetByName('Resumen'));
+}
+
+function hoja_(nombre) {
+  var libro = SpreadsheetApp.getActiveSpreadsheet();
+  var h = libro.getSheetByName(nombre);
+  if (!h) {
+    h = libro.insertSheet(nombre);
+    var cab = HOJAS[nombre];
+    h.getRange(1, 1, 1, cab.length).setValues([cab]).setFontWeight('bold').setBackground('#1a4a7a').setFontColor('#ffffff');
+    h.setFrozenRows(1);
+    if (nombre === 'Respuestas') {
+      h.setColumnWidth(6, 320);
+      h.setColumnWidth(7, 520);
+      h.getRange('G:G').setWrap(true);
+      h.hideColumns(9);
+    }
+    if (nombre === 'Alumnas') h.hideColumns(5);
+    if (nombre === 'Resumen') h.setColumnWidth(7, 420);
+  }
+  return h;
+}
+
+function normaliza_(t) {
+  return String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ').trim();
+}
+
+function salida_(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}
+
+function doGet() {
+  return salida_({ ok: true, servicio: 'Cernuda 2º Bach', estado: 'funcionando' });
+}
+
+function doPost(e) {
+  var lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(25000);
+    var d = JSON.parse(e.postData.contents);
+    var alumna = String(d.alumna || '').replace(/\s+/g, ' ').trim();
+    var codigo = String(d.codigo || '').replace(/\D/g, '');
+    if (alumna.split(' ').length < 2 || codigo.length !== 4) return salida_({ ok: false, error: 'datos' });
+    var id = normaliza_(alumna);
+    var grupo = String(d.grupo || '');
+
+    if (!compruebaCodigo_(id, alumna, grupo, codigo)) return salida_({ ok: false, error: 'codigo' });
+
+    if (d.accion === 'recuperar') {
+      var cuenta = d.registrar !== false;
+      if (cuenta) registraAcceso_(alumna, grupo, 'Abre la página', '');
+      actualizaResumen_(id, alumna, grupo, cuenta);
+      return salida_({ ok: true, datos: respuestasDe_(id) });
+    }
+    if (d.accion === 'guardar') {
+      var n = guarda_(id, alumna, grupo, d.items || []);
+      if (n) registraAcceso_(alumna, grupo, 'Envía respuestas', n);
+      actualizaResumen_(id, alumna, grupo, false);
+      return salida_({ ok: true, guardadas: n });
+    }
+    return salida_({ ok: false, error: 'accion' });
+  } catch (err) {
+    return salida_({ ok: false, error: String(err) });
+  } finally {
+    try { lock.releaseLock(); } catch (e2) { /* nada */ }
+  }
+}
+
+/* La primera vez se registra el código; después tiene que coincidir */
+function compruebaCodigo_(id, alumna, grupo, codigo) {
+  var h = hoja_('Alumnas');
+  var filas = h.getDataRange().getValues();
+  for (var i = 1; i < filas.length; i++) {
+    if (filas[i][4] === id) {
+      if (String(filas[i][3]).replace(/\D/g, '').padStart(4, '0') !== codigo) return false;
+      if (grupo && filas[i][2] !== grupo) h.getRange(i + 1, 3).setValue(grupo);
+      return true;
+    }
+  }
+  h.appendRow([new Date(), alumna, grupo, "'" + codigo, id]);
+  return true;
+}
+
+function registraAcceso_(alumna, grupo, accion, n) {
+  hoja_('Accesos').appendRow([new Date(), alumna, grupo, accion, n]);
+}
+
+function guarda_(id, alumna, grupo, items) {
+  var h = hoja_('Respuestas');
+  var filas = h.getDataRange().getValues();
+  var indice = {};
+  for (var i = 1; i < filas.length; i++) indice[filas[i][8]] = i + 1;
+  var ahora = new Date();
+  var nuevas = [];
+  var n = 0;
+  items.forEach(function (it) {
+    if (!it || !it.clave) return;
+    var clave = id + '|' + it.clave;
+    var texto = String(it.texto || '');
+    var fila = [ahora, alumna, grupo, it.sesion || '', it.poema || '', it.apartado || it.clave, texto, it.palabras || 0, clave];
+    if (indice[clave]) {
+      if (String(filas[indice[clave] - 1][6]) === texto) return;
+      h.getRange(indice[clave], 1, 1, fila.length).setValues([fila]);
+    } else {
+      if (!texto.trim()) return;
+      nuevas.push(fila);
+    }
+    n++;
+  });
+  if (nuevas.length) h.getRange(h.getLastRow() + 1, 1, nuevas.length, nuevas[0].length).setValues(nuevas);
+  return n;
+}
+
+function respuestasDe_(id) {
+  var filas = hoja_('Respuestas').getDataRange().getValues();
+  var datos = {};
+  var pref = id + '|';
+  for (var i = 1; i < filas.length; i++) {
+    var clave = String(filas[i][8]);
+    if (clave.indexOf(pref) === 0) datos[clave.slice(pref.length)] = String(filas[i][6]);
+  }
+  return datos;
+}
+
+function actualizaResumen_(id, alumna, grupo, esAcceso) {
+  var resp = hoja_('Respuestas').getDataRange().getValues();
+  var total = 0;
+  var poemas = {};
+  var pref = id + '|';
+  for (var i = 1; i < resp.length; i++) {
+    if (String(resp[i][8]).indexOf(pref) === 0 && String(resp[i][6]).trim()) {
+      total++;
+      if (resp[i][4] !== '') poemas[resp[i][4]] = true;
+    }
+  }
+  var lista = Object.keys(poemas).map(Number).sort(function (a, b) { return a - b; });
+  var h = hoja_('Resumen');
+  var filas = h.getDataRange().getValues();
+  var fila = -1;
+  for (var j = 1; j < filas.length; j++) if (normaliza_(filas[j][0]) === id) { fila = j + 1; break; }
+  if (fila === -1) {
+    h.appendRow([alumna, grupo, new Date(), esAcceso ? 1 : 0, total, lista.length, lista.join(', ')]);
+  } else {
+    var accesos = Number(filas[fila - 1][3] || 0) + (esAcceso ? 1 : 0);
+    h.getRange(fila, 1, 1, 7).setValues([[alumna, grupo || filas[fila - 1][1], new Date(), accesos, total, lista.length, lista.join(', ')]]);
+  }
+}
