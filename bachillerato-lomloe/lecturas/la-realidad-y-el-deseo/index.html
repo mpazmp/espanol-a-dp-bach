@@ -1,178 +1,1607 @@
-/**
- * Registro de respuestas · Luis Cernuda, «La realidad y el deseo» · 2º de Bachillerato
- * Colegio Las Chapas · Departamento de Lengua Castellana y Literatura
- *
- * Este script va unido a la hoja «Cernuda 2º Bach · Respuestas de las alumnas».
- * Recibe lo que escriben las alumnas en la página de la lectura y lo ordena en cuatro pestañas:
- *   Resumen     → una fila por alumna: accesos, respuestas y poemas trabajados
- *   Respuestas  → una fila por pregunta y alumna (siempre la última versión)
- *   Accesos     → cada vez que una alumna abre la página y se identifica
- *   Alumnas     → nombre, grupo y código de cada alumna (para que nadie escriba en nombre de otra)
- *
- * Instalación (una sola vez):
- *   1. En la hoja: Extensiones > Apps Script. Borra lo que haya y pega este código. Guarda.
- *   2. Elige la función «configurar» en el menú de arriba y pulsa Ejecutar. Acepta los permisos.
- *   3. Implementar > Nueva implementación > tipo «Aplicación web».
- *        Ejecutar como: Yo. Quién tiene acceso: Cualquier usuario.
- *   4. Copia la URL que termina en /exec y pégala en la página (variable ENDPOINT).
- */
-
-var HOJAS = {
-  'Resumen': ['Alumna', 'Grupo', 'Último acceso', 'Accesos', 'Respuestas', 'Nº de poemas', 'Poemas trabajados'],
-  'Respuestas': ['Última modificación', 'Alumna', 'Grupo', 'Sesión', 'Poema', 'Apartado', 'Respuesta', 'Palabras', 'Id'],
-  'Accesos': ['Fecha', 'Alumna', 'Grupo', 'Acción', 'Respuestas enviadas'],
-  'Alumnas': ['Alta', 'Alumna', 'Grupo', 'Código', 'Id']
-};
-
-function configurar() {
-  var libro = SpreadsheetApp.getActiveSpreadsheet();
-  Object.keys(HOJAS).forEach(function (nombre) { hoja_(nombre); });
-  var sobrante = libro.getSheetByName('Hoja 1') || libro.getSheetByName('Sheet1');
-  if (sobrante && libro.getSheets().length > 1) libro.deleteSheet(sobrante);
-  libro.setActiveSheet(libro.getSheetByName('Resumen'));
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La realidad y el deseo · 2º Bachillerato</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --azul: #1a4a7a;
+  --azul-osc: #0f2f4d;
+  --turquesa: #0e9aa7;
+  --terracota: #c64829;
+  --oro: #c9973a;
+  --crema: #faf7f1;
+  --tinta: #1f2a36;
+  --tinta-suave: #4a5866;
+  --linea: #e4ddd0;
+  --blanco: #ffffff;
+  --ok: #2e7d4f;
+  --no: #b3261e;
 }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--crema);
+  color: var(--tinta);
+  font-family: 'Source Sans 3', 'Source Sans Pro', system-ui, sans-serif;
+  font-size: 17px;
+  line-height: 1.6;
+  padding-bottom: 72px;
+}
+h1, h2, h3, .titulo, .panel-titulo { font-family: 'Playfair Display', Georgia, serif; }
 
-function hoja_(nombre) {
-  var libro = SpreadsheetApp.getActiveSpreadsheet();
-  var h = libro.getSheetByName(nombre);
-  if (!h) {
-    h = libro.insertSheet(nombre);
-    var cab = HOJAS[nombre];
-    h.getRange(1, 1, 1, cab.length).setValues([cab]).setFontWeight('bold').setBackground('#1a4a7a').setFontColor('#ffffff');
-    h.setFrozenRows(1);
-    if (nombre === 'Respuestas') {
-      h.setColumnWidth(6, 320);
-      h.setColumnWidth(7, 520);
-      h.getRange('G:G').setWrap(true);
-      h.hideColumns(9);
-    }
-    if (nombre === 'Alumnas') h.hideColumns(5);
-    if (nombre === 'Resumen') h.setColumnWidth(7, 420);
+/* Cabecera */
+.cabecera { background: var(--azul); color: var(--blanco); }
+.cabecera-in { max-width: 920px; margin: 0 auto; padding: 28px 16px 0; }
+.volver { display: inline-block; color: rgba(255,255,255,.8); font-size: 14px; text-decoration: none; margin-bottom: 10px; }
+.volver:hover { color: #fff; text-decoration: underline; }
+.eyebrow { color: #7fdce4; text-transform: uppercase; letter-spacing: .08em; font-size: 13px; font-weight: 600; margin: 0 0 6px; }
+.titulo { font-size: clamp(26px, 5vw, 38px); line-height: 1.15; margin: 0 0 8px; font-weight: 700; }
+.subtitulo { margin: 0 0 18px; color: rgba(255,255,255,.85); max-width: 680px; }
+.pestanas { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 0 16px; }
+.pestanas::-webkit-scrollbar { display: none; }
+.pestana {
+  flex: 0 0 auto; background: none; border: 0; border-bottom: 3px solid transparent;
+  color: rgba(255,255,255,.55); font: inherit; font-size: 15px; font-weight: 600;
+  padding: 12px 12px 10px; cursor: pointer; white-space: nowrap;
+}
+.pestana:hover { color: rgba(255,255,255,.85); }
+.pestana.activa { color: var(--blanco); border-bottom-color: var(--terracota); }
+.divisor { height: 3px; background: var(--terracota); }
+
+/* Contenido */
+.contenido { max-width: 920px; margin: 0 auto; padding: 24px 16px 32px; }
+.panel-eyebrow { color: var(--turquesa); text-transform: uppercase; letter-spacing: .08em; font-size: 12px; font-weight: 700; margin: 8px 0 2px; }
+.panel-titulo { font-size: clamp(24px, 4vw, 30px); color: var(--azul); margin: 0 0 16px; }
+h2 { color: var(--azul); font-size: 23px; margin: 32px 0 10px; }
+h3 { color: var(--azul-osc); font-size: 19px; margin: 22px 0 8px; }
+p { margin: 0 0 12px; }
+.lead { font-size: 18.5px; color: var(--tinta); }
+strong { font-weight: 700; }
+mark.marcador { background: #f6e6c4; color: inherit; padding: 0 2px; border-radius: 2px; }
+
+.badge { display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: 3px 9px; border-radius: 3px; margin: 4px 0 10px; }
+.badge-oficial { background: var(--azul-osc); color: var(--blanco); }
+.badge-dep { background: transparent; color: var(--oro); border: 1.5px solid var(--oro); }
+
+.aviso { background: var(--turquesa); color: var(--blanco); padding: 14px 18px; border-radius: 4px; margin: 18px 0; }
+.aviso p { margin: 0; }
+.aviso .aviso-titulo { font-weight: 700; margin-bottom: 4px; }
+.aviso strong { color: var(--blanco); }
+
+.lista { padding-left: 1.3em; margin: 0 0 14px; }
+.lista li { margin-bottom: 6px; }
+
+.tabla-wrap { overflow-x: auto; margin: 10px 0 18px; }
+.tabla { width: 100%; border-collapse: collapse; background: var(--blanco); font-size: 15.5px; min-width: 480px; }
+.tabla th { background: var(--azul-osc); color: var(--blanco); text-align: left; padding: 9px 10px; font-weight: 600; }
+.tabla td { padding: 9px 10px; border-bottom: 1px solid var(--linea); vertical-align: top; }
+
+.card { background: var(--blanco); border: 1px solid var(--linea); border-top: 4px solid var(--azul); border-radius: 4px; padding: 18px 20px 8px; margin: 18px 0; }
+.card-terracota { border-top-color: var(--terracota); }
+.card-oro { border-top-color: var(--oro); }
+.card-turquesa { border-top-color: var(--turquesa); }
+.card-eyebrow { color: var(--turquesa); text-transform: uppercase; letter-spacing: .08em; font-size: 12px; font-weight: 700; margin: 0 0 2px; }
+.card-titulo { margin-top: 0; }
+
+.item-cita { font-style: italic; margin-bottom: 8px; background: var(--blanco); border-left: 4px solid var(--oro); padding: 12px 14px; }
+
+/* Claves desplegables */
+.claves { background: #f6f1e6; border: 1.5px dashed var(--oro); border-radius: 4px; padding: 8px 14px; margin: 6px 0 16px; }
+.enlace { margin: 4px 0 10px; }
+.enlace .boton { font-size: 15px; padding: 7px 13px; }
+.claves summary { cursor: pointer; font-weight: 700; color: #8a6420; }
+.claves[open] summary { margin-bottom: 8px; }
+.claves .lista { margin-bottom: 4px; }
+
+.boton {
+  display: inline-block; background: var(--terracota); color: var(--blanco); border: 0; border-radius: 4px;
+  padding: 10px 16px; font: inherit; font-size: 15.5px; font-weight: 600; cursor: pointer; text-decoration: none;
+}
+.boton:hover { filter: brightness(1.08); }
+.boton-sec { background: transparent; color: var(--terracota); border: 1.5px solid var(--terracota); }
+
+.ejercicio { background: var(--blanco); border: 1px solid var(--linea); border-left: 4px solid var(--terracota); border-radius: 4px; padding: 16px 18px; margin: 18px 0; }
+.ejercicio-titulo { font-weight: 700; color: var(--terracota); margin-bottom: 6px; }
+.ejercicio-intro { color: var(--tinta-suave); }
+.selector { font: inherit; font-size: 15.5px; padding: 6px 8px; border: 1.5px solid var(--linea); border-radius: 4px; background: var(--crema); color: var(--tinta); max-width: 100%; }
+
+/* Escritura */
+.escritura { margin: 16px 0 20px; }
+.escritura-label { display: block; font-weight: 600; color: var(--azul-osc); margin-bottom: 4px; }
+.escritura-pista { font-size: 15px; color: var(--tinta-suave); margin-bottom: 6px; }
+.escritura-area {
+  width: 100%; font: inherit; font-size: 16.5px; line-height: 1.55; padding: 12px; border: 1.5px solid var(--linea);
+  border-radius: 4px; background: var(--blanco); color: var(--tinta); resize: vertical;
+}
+.escritura-area:focus { outline: none; border-color: var(--azul); }
+.escritura-meta { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 14px; color: var(--tinta-suave); margin-top: 4px; }
+.contador { font-weight: 600; }
+.contador-bajo { color: var(--oro); }
+.contador-alto { color: var(--no); }
+.contador-ok { color: var(--ok); }
+
+.reloj { background: var(--azul-osc); color: var(--blanco); border-radius: 4px; padding: 14px 18px; margin: 16px 0; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
+.reloj p { margin: 0; }
+.reloj-label { font-weight: 600; flex: 1 1 200px; }
+.reloj-display { font-family: 'Playfair Display', Georgia, serif; font-size: 30px; font-variant-numeric: tabular-nums; }
+.reloj-botones { display: flex; gap: 6px; flex-wrap: wrap; }
+.reloj .boton-sec { color: var(--blanco); border-color: rgba(255,255,255,.6); }
+.reloj-msg { flex-basis: 100%; color: #ffd9cf; font-weight: 600; }
+.reloj-msg:empty { display: none; }
+.reloj-fin { background: var(--terracota); }
+
+.autoeval-fila { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 8px 0; border-top: 1px solid var(--linea); flex-wrap: wrap; }
+.autoeval-label { flex: 1 1 260px; }
+.autoeval-total { font-weight: 700; color: var(--azul); text-align: right; margin: 10px 0 0; font-size: 18px; }
+
+.copiar { margin: 20px 0; }
+.copiar-nota { font-size: 15px; color: var(--tinta-suave); }
+.copiar-msg { margin-left: 10px; font-size: 14.5px; color: var(--ok); }
+
+.pie { font-size: 13.5px; color: var(--tinta-suave); border-top: 1px solid var(--linea); padding-top: 12px; margin-top: 36px; }
+
+/* Mini-navegación inferior */
+.mininav {
+  position: fixed; left: 0; right: 0; bottom: 0; background: var(--azul-osc); color: var(--blanco);
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 16px; z-index: 10;
+}
+.mininav-btn { background: none; border: 1px solid rgba(255,255,255,.35); color: var(--blanco); border-radius: 4px; padding: 7px 12px; font: inherit; font-size: 14.5px; cursor: pointer; }
+.mininav-btn:disabled { opacity: .35; cursor: default; }
+.mininav-pos { font-size: 14px; color: rgba(255,255,255,.8); text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Envío a la profesora */
+.nube { position: fixed; left: 0; right: 0; z-index: 9; background: #eaf6f7; border-top: 1px solid #b9e0e4; font-size: 14px; }
+.nube-in { max-width: 920px; margin: 0 auto; padding: 6px 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+.nube-nombre { color: var(--azul-osc); }
+.nube-estado { flex: 1 1 220px; color: var(--tinta-suave); }
+.nube-estado.error { color: var(--no); font-weight: 600; }
+.nube-estado.sin { color: var(--terracota); font-weight: 600; }
+.nube-btn { background: var(--blanco); border: 1px solid var(--azul); color: var(--azul); border-radius: 4px; padding: 4px 10px; font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; margin-left: 4px; }
+.nube-fondo { position: fixed; inset: 0; background: rgba(15,47,77,.55); z-index: 50; display: flex; align-items: center; justify-content: center; padding: 16px; }
+.nube-dialogo { background: var(--blanco); border-radius: 6px; max-width: 440px; width: 100%; padding: 22px 24px; box-shadow: 0 10px 40px rgba(0,0,0,.25); }
+.nube-dialogo h3 { margin: 0 0 8px; color: var(--azul); }
+.nube-dialogo label { display: block; font-weight: 600; color: var(--azul-osc); margin: 12px 0 4px; font-size: 15px; }
+.nube-dialogo input, .nube-dialogo select { width: 100%; font: inherit; font-size: 16px; padding: 8px 10px; border: 1.5px solid var(--linea); border-radius: 4px; }
+.nube-dialogo .nube-aviso { color: var(--no); font-weight: 600; min-height: 1.2em; margin: 10px 0 0; font-size: 15px; }
+.nube-dialogo .botones { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+
+@media (max-width: 520px) {
+  body { font-size: 16.5px; }
+  .card, .ejercicio { padding: 14px 14px 6px; }
+  .mininav-pos { font-size: 12.5px; }
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* La realidad y el deseo (antología) · 2º de Bachillerato · versión para las alumnas · 10 sesiones */
+window.MODULO = (function () {
+
+  function q(id, label, rows) { return { t: 'write', id: id, label: label, rows: rows || 3 }; }
+  function claves(items) { return { t: 'details', title: 'Comprueba con las claves (ábrelo después de responder)', body: [{ t: 'list', items: items }] }; }
+
+  /* Ficha de poema: primero respondes, después compruebas */
+  /* Antología de clase en Google Docs (acceso restringido al colegio) */
+  var ANTOLOGIA = 'https://docs.google.com/document/d/1nyWkSl6zs7xsfy9_J8i1ihvJBI-RJGCIFdzWwtxW3ZY/edit';
+  /* Enlace directo a cada título del documento. Si falta, el botón abre la antología por el principio. */
+  var ANCLAS = { 1: 'h.f9gjk6v2mxv1', 2: 'h.f2pg7xn6gpje', 3: 'h.5nxoouyind2j', 4: 'h.6pgciohps74k', 5: 'h.qjtm2uw4v9hw', 6: 'h.vchij4q3w2v9', 7: 'h.kjqdv2nm3rh', 8: 'h.tsecevix4qbz', 9: 'h.901c33d8fif0', 10: 'h.pkf85039ijqg', 11: 'h.mg3segsqc4gi', 12: 'h.2qzchdkwmslf', 13: 'h.slghiwb951sz', 14: 'h.j6pyewcpx9vt', 15: 'h.rspzrf1buyu', 16: 'h.7kjsxrgkv8mz', 17: 'h.nz3n2nfms1d9', 18: 'h.ilhlyils13o7', 19: 'h.g1dqurodzkml', 20: 'h.vvtcxwxi43j4', 21: 'h.evh4y0iaqeo9', 22: 'h.qele6rryrymh', 23: 'h.5fbhgrh2nemg', 24: 'h.h9ccl97rnxyi', 25: 'h.9n0xkef11szy', 26: 'h.es7hoh5s32ou', 27: 'h.bonvoncen7bv', 28: 'h.2kebyvq1bldu', 29: 'h.igvdimli5jqd', 30: 'h.73mijunend6n', 31: 'h.vihzbt1gqiq2', 32: 'h.50s9enwt3vif', 33: 'h.mb3ffkma5eag', 34: 'h.krdrsihew3kr', 35: 'h.igmby94rggg3', 36: 'h.u0jnefq1k8gp', 37: 'h.40tdzjnf0mu7', 38: 'h.d277ol9jtwp7', 39: 'h.vj2w6ee0dx5f', 40: 'h.t70vwghqsgcu' };
+  function enlacePoema(n) { return ANTOLOGIA + (ANCLAS[n] ? '#heading=' + ANCLAS[n] : ''); }
+
+  function poema(n, titulo, libro, preguntas, items, accent) {
+    var body = [
+      { t: 'link', href: enlacePoema(n), x: 'Abrir el poema ' + n + ' en la antología' },
+      { t: 'p', x: '*Léelo dos veces antes de responder.*' }
+    ];
+    preguntas.forEach(function (p, i) { body.push(q('p' + n + '-' + (i + 1), p, 3)); });
+    body.push(claves(items));
+    return { t: 'card', eyebrow: 'Poema ' + n + ' · ' + libro, title: titulo, accent: accent, body: body };
   }
-  return h;
-}
 
-function normaliza_(t) {
-  return String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ').trim();
-}
+  var scoreSim = [
+    { label: 'Cuestión 1 (máx. 0,5)', max: 0.5 },
+    { label: 'Cuestión 2 (máx. 0,5)', max: 0.5 },
+    { label: 'Cuestión 3 (máx. 0,5)', max: 0.5 }
+  ];
+  function resp(id, label) { return { t: 'write', id: id, label: label, rows: 5, counter: true, min: 60, max: 90 }; }
 
-function salida_(obj) {
-  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
-}
+  return {
+    prefix: 'cernuda-2b-',
+    back: { href: '../', x: '← Todas las lecturas' },
+    course: '2º de Bachillerato',
+    eyebrow: 'Lectura obligatoria · PEvAU pregunta 5b · 2º de Bachillerato',
+    title: 'La realidad y el deseo',
+    subtitle: 'Luis Cernuda, antología de 40 poemas (1924-1962). Diez sesiones para repasar lo que ya sabes, recorrer la antología libro a libro y responder con seguridad en Selectividad.',
+    footer: 'Los poemas se citan por su número en la antología de clase (40 poemas), disponible solo para el alumnado del colegio; en esta página se reproducen únicamente fragmentos muy breves con fines didácticos. Estructura de la pregunta 5b: *Directrices y orientaciones PEvAU Andalucía, Lengua Castellana y Literatura II, 2026-27* (oficial). Claves, preguntas y simulacros: material del Departamento de Lengua Castellana y Literatura, Colegio Las Chapas (no oficial).',
+    tabs: [
+      /* ---------------- Sesión 1 ---------------- */
+      {
+        label: '1 · Repaso', title: 'Sesión 1. Lo que ya sabes de Cernuda',
+        blocks: [
+          { t: 'lead', x: 'El curso pasado ya leíste a Cernuda. Ahora no empezamos de cero: **activamos lo que recuerdas**, detectamos huecos y en diez sesiones recorremos la antología completa con la mirada de Selectividad.' },
+          { t: 'aviso', title: 'Antes de empezar', x: 'Al entrar te identificas con tu **nombre, grupo y un código de 4 cifras** que inventas tú. Escribe siempre los mismos: así tus respuestas llegan a tu profesora y las recuperas desde cualquier ordenador. Los poemas están en la **antología de clase**: ábrela con tu cuenta del colegio; cada ficha tiene un botón que te lleva al poema.' },
+          { t: 'link', href: ANTOLOGIA, x: 'Abrir la antología de clase (40 poemas)' },
+          { t: 'h2', x: 'Diagnóstico: escribe sin mirar nada' },
+          { t: 'p', x: 'Responde de memoria, aunque sea con dudas. Al final de la sesión 2 volverás aquí para corregirte en otro color en tu cuaderno.' },
+          q('dg-1', '1. ¿Qué significa el título *La realidad y el deseo*? Explícalo en dos o tres líneas.', 3),
+          q('dg-2', '2. ¿Qué poemas o versos de Cernuda recuerdas del curso pasado? ¿De qué trataban?', 3),
+          q('dg-3', '3. ¿Qué dos acontecimientos históricos parten en dos la vida y la obra de Cernuda?', 2),
+          q('dg-4', '4. Escribe tres símbolos cernudianos y lo que significan.', 3),
+          q('dg-5', '5. ¿Qué tiene que ver Cernuda con Bécquer y con el surrealismo?', 3),
+          { t: 'h2', x: 'Plan de las diez sesiones' },
+          { t: 'table', head: ['Sesión', 'Contenido', 'Poemas'], rows: [
+            ['1', 'Repaso y diagnóstico', '—'],
+            ['2', 'Vida, obra y clave interpretativa', '—'],
+            ['3', 'Aprendizaje y surrealismo: *Primeras poesías*, *Égloga, elegía, oda*, *Un río, un amor*', '1-5'],
+            ['4', '*Los placeres prohibidos*', '6-11'],
+            ['5', '*Donde habite el olvido* e *Invocaciones*', '12-18'],
+            ['6', '*Las nubes*: la guerra y el exilio', '19-23'],
+            ['7', '*Como quien espera el alba* y *Vivir sin estar viviendo*', '24-30'],
+            ['8', '*Con las horas contadas* y *Desolación de la quimera*', '31-40'],
+            ['9', 'Temas, símbolos y relaciones entre poemas', 'Toda la antología'],
+            ['10', 'Simulacro en condiciones de examen', '—']
+          ] },
+          { t: 'card', eyebrow: 'Método de cada sesión', title: 'Tres pasos', accent: 'terracota', body: [
+            { t: 'list', ordered: true, items: [
+              '**Lee** el poema en voz baja dos veces y subraya en la antología las palabras que se repiten.',
+              '**Responde** a las preguntas de la ficha con tus palabras.',
+              '**Comprueba** abriendo las claves y completa en tu cuaderno lo que te faltaba.'
+            ] }
+          ] }
+        ]
+      },
+      /* ---------------- Sesión 2 ---------------- */
+      {
+        label: '2 · Vida y obra', title: 'Sesión 2. Vida, obra y clave interpretativa',
+        blocks: [
+          { t: 'lead', x: 'Cernuda reunió toda su poesía bajo un solo título, *La realidad y el deseo*, al que fue sumando cada nuevo libro. Octavio Paz la llamó una **autobiografía espiritual**: para entender un poema hay que saber en qué momento de esa vida se escribió.' },
+          { t: 'h2', x: 'Una vida en cuatro escenarios' },
+          { t: 'table', head: ['Escenario', 'Años', 'Lo esencial'], rows: [
+            ['**Sevilla**', '1902-1928', 'Familia burguesa, padre militar. Estudia en la Universidad de Sevilla, donde **Pedro Salinas** le descubre la poesía contemporánea. Lectura decisiva de **Bécquer**. Tras la muerte de la madre (1928) se marcha.'],
+            ['**Madrid · Toulouse**', '1928-1938', 'Lector en Toulouse, descubre el **surrealismo** francés. En Madrid, Generación del 27. Confesión del deseo homoerótico. República y guerra civil.'],
+            ['**Reino Unido**', '1938-1947', 'Sale de España en 1938 y **nunca regresa**. Glasgow, Cambridge, Londres. Lee a los románticos ingleses, a Eliot y a Hölderlin.'],
+            ['**EE. UU. · México**', '1947-1963', 'Mount Holyoke College y después México, su «patria sustitutiva» andaluza. Muere en Ciudad de México en 1963, en casa de la familia Altolaguirre.']
+          ] },
+          { t: 'aviso', x: 'El destierro físico se sumó a un **destierro interior** anterior: Cernuda se sintió siempre extranjero, también en su propia tierra.' },
+          { t: 'card', eyebrow: 'Contexto', title: 'Cernuda y la Generación del 27', body: [
+            { t: 'list', items: [
+              'Participa del grupo reunido en torno al homenaje a Góngora (1927) y comparte su **equilibrio entre tradición y vanguardia**.',
+              'Es, dentro del grupo, **la voz más individual y disidente**.',
+              '**Compañeros:** Salinas (su maestro), Lorca (amistad y dolor por su asesinato en 1936), Aleixandre (interlocutor constante), Alberti, Guillén, Dámaso Alonso, Gerardo Diego; Altolaguirre y Concha Méndez lo acogen en México.',
+              '**Tradición:** Garcilaso, san Juan de la Cruz, fray Luis, Góngora y, sobre todo, **Bécquer**.',
+              '**Fuera de España:** Hölderlin, Wordsworth, Browning, Baudelaire, el surrealismo (Aragon, Éluard), Juan Ramón Jiménez, T. S. Eliot y André Gide.'
+            ] }
+          ] },
+          { t: 'card', eyebrow: 'Clave interpretativa', title: 'La antítesis que vertebra toda la obra', accent: 'terracota', body: [
+            { t: 'table', head: ['El deseo: lo que el yo anhela', 'La realidad: lo que el mundo le ofrece'], rows: [
+              ['Amor pleno y libertad para amar', 'Sociedad burguesa y sus normas'],
+              ['Belleza pura y juventud', 'Represión moral y religiosa'],
+              ['Naturaleza armónica', 'Desengaño amoroso'],
+              ['Paraíso de la infancia', 'Guerra civil y exilio'],
+              ['Patria interior, eternidad', 'Paso del tiempo, vejez, muerte']
+            ] }
+          ] },
+          { t: 'h2', x: 'Cuatro etapas, once libros' },
+          { t: 'table', head: ['Etapa', 'Libros', 'Rasgos', 'Poemas'], rows: [
+            ['**1. Aprendizaje** (1924-1928)', '*Primeras poesías* (publicado como *Perfil del aire*) · *Égloga, elegía, oda*', 'Intimismo becqueriano, poesía pura de Juan Ramón, clasicismo garcilasiano. El amor presentido.', '1-2'],
+            ['**2. Juventud** (1929-1935)', '*Un río, un amor* · *Los placeres prohibidos* · *Donde habite el olvido* · *Invocaciones*', 'Surrealismo y verso libre, rebeldía, deseo homosexual; después, desengaño becqueriano y tono hímnico.', '3-18'],
+            ['**3. Madurez y exilio** (1936-1956)', '*Las nubes* · *Como quien espera el alba* · *Vivir sin estar viviendo* · *Con las horas contadas*', 'Guerra y destierro, España como herida y como mito, memoria de la infancia, desdoblamiento en un «tú», amor tardío.', '19-35'],
+            ['**4. Plenitud final** (1956-1962)', '*Desolación de la quimera*', 'Balance amargo, sátira, homenajes, renuncia al regreso y despedida.', '36-40']
+          ] },
+          { t: 'card', eyebrow: 'Poética', title: 'El poeta como elegido y como marginado', accent: 'turquesa', body: [
+            { t: 'list', items: [
+              'Herencia romántica: el poeta es un **elegido** que ve lo que otros no ven; por eso la sociedad lo rechaza y él responde con rebeldía.',
+              'Su homosexualidad, vivida como **verdad** y como **exilio interior**, intensifica esa diferencia.',
+              'Su misión no es agradar sino **decir su verdad**.',
+              'En la madurez se esconde tras **máscaras**: el farero, Góngora, el peregrino (y, fuera de la antología, Albanio o Quetzalcóatl).'
+            ] }
+          ] },
+          { t: 'card', eyebrow: 'Estilo', title: 'Del Cernuda joven al Cernuda maduro', accent: 'oro', body: [
+            { t: 'table', head: ['Hasta 1935', 'Desde 1936'], rows: [
+              ['Tono apasionado, subjetivo, íntimo', 'Tono distanciado, reflexivo, irónico'],
+              ['Primera persona', 'Desdoblamiento: un «tú» que es el propio yo'],
+              ['Métrica clásica; después verso libre e imágenes surrealistas', 'Versículo amplio, endecasílabos blancos, estrofas breves de pie quebrado'],
+              ['Anáfora, paralelismo, antítesis, símil sostenido', 'Lengua conversacional, cercana al monólogo dramático (Browning, Eliot)']
+            ] },
+            { t: 'p', x: 'Lo que **nunca** desaparece: el conflicto entre la realidad y el deseo.' }
+          ] },
+          { t: 'h2', x: 'Comprueba tu diagnóstico' },
+          q('vo-1', 'Vuelve a tu respuesta 1 de la sesión anterior. ¿Qué añadirías ahora sobre el título?', 3),
+          q('vo-2', 'Explica en 60-90 palabras por qué se dice que *La realidad y el deseo* es una «autobiografía espiritual».', 4),
+          q('vo-3', '¿Qué diferencia hay entre el destierro físico y el destierro interior de Cernuda?', 3)
+        ]
+      },
+      /* ---------------- Sesión 3 ---------------- */
+      {
+        label: '3 · Poemas 1-5', title: 'Sesión 3. Del intimismo al surrealismo',
+        blocks: [
+          { t: 'lead', x: 'Tres libros y tres maneras de decir el mismo desajuste: la contención becqueriana, la forma clásica de Garcilaso y la imagen irracional del surrealismo.' },
+          { t: 'card', eyebrow: 'Contexto', title: 'Los libros de esta sesión', accent: 'oro', body: [
+            { t: 'list', items: [
+              '***Primeras poesías*** (1924-1927): influencia de Bécquer y de la poesía pura de Juan Ramón; poeta intimista y contenido.',
+              '***Égloga, elegía, oda*** (1927-1928): respuesta a quienes lo acusaron de poco moderno; vuelve a Garcilaso con sensibilidad contemporánea.',
+              '***Un río, un amor*** (1929): escrito tras una crisis emocional en Toulouse y Madrid; entrada en el **surrealismo**, verso libre, imágenes oníricas, nombres extranjeros que vienen del cine y del jazz.'
+            ] }
+          ] },
+          poema(1, 'XV · «La noche a la ventana»', 'Primeras poesías', [
+            '1. ¿Qué espera el yo poético y qué recibe? Relaciónalo con el título general de la obra.',
+            '2. Compara la primera y la última estrofa. ¿Qué efecto tiene esa repetición?'
+          ], [
+            '**Tema:** el despertar del deseo adolescente frente a una realidad que no lo colma.',
+            '**Símbolos:** la noche (interioridad, ensoñación), la aurora (promesa del amor), el aire vacío (ausencia, deseo insatisfecho).',
+            '**Forma:** heptasílabos asonantados en estrofas de cuatro versos; tono becqueriano; **estructura circular**.',
+            '**Por qué importa:** enuncia en clave menor el núcleo de toda la obra.'
+          ]),
+          poema(2, 'Elegía · «Este lugar, hostil a los oscuros»', 'Égloga, elegía, oda', [
+            '1. ¿Qué contempla el yo poético y por qué no puede poseerlo?',
+            '2. Señala dos rasgos que acerquen este poema a Garcilaso.'
+          ], [
+            '**Tema:** contemplación del cuerpo amado, dormido e inalcanzable; melancolía del amor no correspondido.',
+            '**Símbolos:** la penumbra (intimidad velada), rosas y azul (carnalidad), mármol frío (inaccesibilidad), aurora final (belleza del mundo frente a la tristeza personal).',
+            '**Forma:** cuartetos endecasílabos de rima consonante; léxico neorrenacentista; erotismo sublimado en imágenes de color.'
+          ], 'turquesa'),
+          poema(3, 'No intentemos el amor nunca', 'Un río, un amor', [
+            '1. ¿Qué representa el mar en el poema? ¿Por qué está personificado?',
+            '2. ¿Qué tienen de surrealista los paisajes y las imágenes del texto?'
+          ], [
+            '**Tema:** la imposibilidad del amor; el deseo busca colmarse y vuelve siempre a la nada.',
+            '**Símbolos:** el mar insomne (deseo infinito y el propio sujeto), ciudades de nombres americanos (paisaje onírico), el fin del mundo (frustración esencial).',
+            '**Forma:** verso libre, imágenes irracionales, toponimia cinematográfica, repeticiones fatalistas («como la sombra…»).'
+          ]),
+          poema(4, 'Todo esto por amor', 'Un río, un amor', [
+            '1. ¿Qué destruye la sociedad según el poema y qué opone el poeta a esa destrucción?',
+            '2. Localiza la anáfora principal y explica su función.'
+          ], [
+            '**Tema:** crítica a una civilización que destruye lo natural e instintivo; el amor como fuerza de resurrección.',
+            '**Símbolos:** los árboles talados para hacer un durmiente de ferrocarril (naturaleza sacrificada al progreso), flores y estrellas derribadas (instintos reprimidos).',
+            '**Forma:** anáfora («Derriban…»), antítesis destrucción / exaltación amorosa, verso libre de tirada larga.'
+          ], 'terracota'),
+          poema(5, 'La canción del Oeste', 'Un río, un amor', [
+            '1. ¿Qué significa el Oeste del cine para el yo poético? ¿Qué le ocurre a esa ilusión?',
+            '2. ¿Qué detalle revela que la ilusión es falsa? ¿Qué actitud propone el final?'
+          ], [
+            '**Tema:** el Oeste mítico del cine como quimera del deseo juvenil que el tiempo disuelve.',
+            '**Símbolos:** el jinete sin cabeza (impulso ciego del deseo), la luna «de madera» (decorado de rodaje: falsedad), la hoguera (recuerdos hechos ceniza).',
+            '**Forma:** influencia del western y del surrealismo; enumeración caótica; paralelismo «Furia color de amor…»; exhortación final al olvido.'
+          ], 'turquesa'),
+          q('s3-cierre', '**Cierre de la sesión:** ¿qué cambia entre el poema 1 y el poema 3 en la forma de expresar el mismo conflicto?', 4)
+        ]
+      },
+      /* ---------------- Sesión 4 ---------------- */
+      {
+        label: '4 · Poemas 6-11', title: 'Sesión 4. Los placeres prohibidos',
+        blocks: [
+          { t: 'lead', x: 'Libro capital (1931). Cernuda **asume abiertamente su homosexualidad** y reivindica el deseo frente a la norma burguesa. La técnica sigue siendo surrealista, pero la voz es cada vez más confesional.' },
+          poema(6, 'Telarañas cuelgan de la razón', 'Los placeres prohibidos', [
+            '1. ¿Qué estado interior expresa el poema? ¿Qué lo ha provocado?',
+            '2. ¿Qué simboliza el muro del final?'
+          ], [
+            '**Tema:** devastación tras la ruptura amorosa; el yo separado del amado.',
+            '**Símbolos:** telarañas y ceniza (abandono, vacío), huracán de amor (pasión devastadora), **muro** (incomunicación, soledad).',
+            '**Forma:** imagen surrealista inicial, contraste yo / tú, apelación directa al amado, final abrupto.'
+          ]),
+          poema(7, 'No decía palabras', 'Los placeres prohibidos', [
+            '1. ¿Por qué el deseo es una «pregunta» en este poema?',
+            '2. Explica una de las definiciones metafóricas del deseo que aparecen en el texto.'
+          ], [
+            '**Tema:** el deseo como pregunta sin respuesta; anhelo de fusión condenado a la carencia.',
+            '**Símbolos:** cuerpo interrogante, hoja sin rama y mundo sin cielo (irrealización del amor), «mitad y mitad» (búsqueda platónica del otro).',
+            '**Forma:** paralelismos anafóricos («Una hoja cuya… / Un mundo cuyo…»), definiciones en cadena, tono meditativo.'
+          ], 'turquesa'),
+          poema(8, 'Si el hombre pudiera decir', 'Los placeres prohibidos', [
+            '1. ¿Qué afirma el poema sobre el amor, la verdad y la libertad?',
+            '2. Explica la paradoja de la libertad que aparece en el poema.',
+            '3. ¿Por qué se considera este poema un manifiesto dentro de la obra de Cernuda?'
+          ], [
+            '**Tema:** el amor —el amor homosexual— como única verdad y única libertad del ser humano.',
+            '**Símbolos:** muros que se derrumban (prejuicios sociales), nube en la luz (elevación amorosa), cuerpo y espíritu flotando en el amado (fusión).',
+            '**Forma:** condicional sostenida («Si el hombre pudiera…»), paradoja «libertad de estar preso en alguien», anáfora, cierre quiástico sobre vivir y morir.',
+            '**Por qué importa:** es uno de los textos más emblemáticos y más preguntados del amor cernudiano.'
+          ], 'terracota'),
+          poema(9, 'Unos cuerpos son como flores', 'Los placeres prohibidos', [
+            '1. ¿Qué tipos de amantes distingue el poeta y cómo se define a sí mismo?',
+            '2. Explica la oposición entre la piedra y el camino.'
+          ], [
+            '**Tema:** tipología de los amantes y definición del propio modo de amar: entrega absoluta aunque no haya respuesta.',
+            '**Símbolos:** flores, puñales, cintas de agua (modos del amor); la piedra (insensibilidad); el yo como **camino** (entrega incondicional).',
+            '**Forma:** enumeración comparativa, metáfora del yo-camino, tono contenido y sentencioso.'
+          ]),
+          poema(10, 'Los marineros son las alas del amor', 'Los placeres prohibidos', [
+            '1. ¿Qué representa el marinero y qué se le opone en el poema?',
+            '2. ¿Qué efecto tiene la repetición del adjetivo «rubio»?'
+          ], [
+            '**Tema:** exaltación erótica del marinero como emblema de un amor libre y luminoso frente a la ciudad gris.',
+            '**Símbolos:** el marinero (amado ideal), lo rubio (luz, sol, juventud), el mar (elemento erótico), la ciudad de sueños grises (realidad opresiva).',
+            '**Forma:** anáfora, metáfora «alas / espejos del amor», tono hímnico, casi letanía.'
+          ], 'turquesa'),
+          poema(11, 'Te quiero', 'Los placeres prohibidos', [
+            '1. ¿Con qué ha dicho el poeta «te quiero» y por qué no le basta?',
+            '2. Explica la paradoja del final: ¿cómo se puede decir el amor con el olvido?'
+          ], [
+            '**Tema:** declaración amorosa total que excede todo lenguaje; solo la muerte y el olvido podrían decirla entera.',
+            '**Símbolos:** viento, sol, nubes, agua (vehículos cósmicos del amor); muerte y olvido (últimos lenguajes posibles).',
+            '**Forma:** anáfora «Te lo he dicho con…», enumeración acumulativa, estructura en crescendo, cierre paradójico.'
+          ], 'terracota'),
+          q('s4-cierre', '**Cierre de la sesión:** ¿por qué se titula el libro *Los placeres prohibidos*? Contesta con dos poemas de esta sesión.', 4)
+        ]
+      },
+      /* ---------------- Sesión 5 ---------------- */
+      {
+        label: '5 · Poemas 12-18', title: 'Sesión 5. Donde habite el olvido · Invocaciones',
+        blocks: [
+          { t: 'lead', x: '***Donde habite el olvido*** (1932-1933) nace de un desengaño amoroso. El título procede de la **Rima LXVI de Bécquer** y anuncia el abandono del surrealismo. ***Invocaciones*** (1934-1935) cierra la primera etapa con poemas largos, meditativos y de tono hímnico, con ecos de Hölderlin.' },
+          poema(12, 'I · «Donde habite el olvido»', 'Donde habite el olvido', [
+            '1. ¿Qué desea el yo poético? ¿Por qué es un deseo paradójico?',
+            '2. Relaciona el poema con la rima de Bécquer de la que toma el título.'
+          ], [
+            '**Tema:** deseo de aniquilación del yo como única huida del dolor amoroso.',
+            '**Símbolos:** el olvido (paraíso negativo), la piedra entre ortigas (desaparición del yo), el ángel terrible (el amor como fuerza destructora), la niebla (disolución).',
+            '**Forma:** eco de Bécquer; anáfora «Donde…»; tono elegíaco; cierre en «Allá, allá lejos».',
+            '**Por qué importa:** es el poema que da título al libro y su clave interpretativa.'
+          ], 'terracota'),
+          poema(13, 'II · «Como una vela sobre el mar»', 'Donde habite el olvido', [
+            '1. ¿Cómo se presenta al amado en este poema?',
+            '2. Explica la combinación de imágenes marinas y bíblicas.'
+          ], [
+            '**Tema:** el amor, aunque lleve a la destrucción, como ascenso hacia lo absoluto.',
+            '**Símbolos:** la vela que sube al cielo (afán), la escala de olas (escala de Jacob), el amado «ángel, demonio, sueño».',
+            '**Forma:** símil extendido, ambivalencia ángel / demonio, tono neorromántico.'
+          ]),
+          poema(14, 'III · «Esperé un dios en mis días»', 'Donde habite el olvido', [
+            '1. ¿Qué esperaba el poeta del amor y qué ha encontrado?',
+            '2. Analiza las antítesis del poema y su efecto.'
+          ], [
+            '**Tema:** quiebra del ideal amoroso; el yo queda entre la vida y la muerte.',
+            '**Símbolos:** el dios esperado (amor absoluto), el agua (amor que fluye sin fijarse), eco, sombra y sueño (yo vaciado).',
+            '**Forma:** paralelismos antitéticos («Vivo y no vivo…»), concisión casi epigramática, final desnudo.'
+          ], 'turquesa'),
+          poema(15, 'IV · «Yo fui»', 'Donde habite el olvido', [
+            '1. ¿Qué contraste temporal plantea el poema?',
+            '2. ¿Qué valor tienen los verbos en pasado?'
+          ], [
+            '**Tema:** elegía del yo juvenil: quien fue luz y canto ha caído en un mundo insaciable.',
+            '**Símbolos:** columna ardiente, luna de primavera, mar dorado (plenitud pasada); lo negro (realidad que devora).',
+            '**Forma:** pretéritos perfectos simples, enumeración asindética, brevedad extrema. Inaugura el **desdoblamiento temporal**.'
+          ]),
+          poema(16, 'VII · «Adolescente fui en días idénticos a nubes»', 'Donde habite el olvido', [
+            '1. ¿Cómo valora el poeta su adolescencia desde el presente?',
+            '2. Explica la imagen de las manos tendidas hacia el aire.'
+          ], [
+            '**Tema:** nostalgia de la adolescencia como estado de pureza ardiente e irrecuperable: el **paraíso perdido**.',
+            '**Símbolos:** las nubes (adolescencia evanescente), muros cambiantes (prisión sin forma), manos vacías (deseo y anticipo de muerte).',
+            '**Forma:** anáfora «aquél fui…», juego de tiempos verbales, tono elegíaco contenido.'
+          ], 'terracota'),
+          poema(17, 'XII · «No es el amor quien muere»', 'Donde habite el olvido', [
+            '1. Según el poema, ¿quién muere, si no es el amor?',
+            '2. ¿Cómo se describe a los que han dejado de amar?'
+          ], [
+            '**Tema:** el amor permanece; mueren los amantes cuando dejan de amar.',
+            '**Símbolos:** la aurora (amor vivo), muertos en pie (los que ya no aman), ramas entrelazadas (unión).',
+            '**Forma:** negación inicial y final (estructura circular), paralelismos con verbos de acción inútil, tono sentencioso.'
+          ], 'turquesa'),
+          poema(18, 'Soliloquio del farero', 'Invocaciones', [
+            '1. ¿A quién se dirige el farero y qué relación tiene con ella?',
+            '2. ¿Por qué el farero es una máscara del poeta?',
+            '3. ¿Cómo puede la soledad acercar al poeta a los demás hombres?'
+          ], [
+            '**Tema:** la soledad como verdad esencial del poeta y, paradójicamente, como forma de comunión con los hombres.',
+            '**Símbolos:** el farero (poeta vigía), el mar (la humanidad), la luz del faro (la palabra poética que advierte), la soledad apostrofada como «tú».',
+            '**Forma:** apóstrofe sostenido, verso amplio y hímnico (Hölderlin), estructura en tres tiempos: infancia, dispersión, reencuentro con la soledad.'
+          ], 'oro'),
+          q('s5-cierre', '**Cierre de la sesión:** compara el poema 15 y el 16. ¿Qué tienen en común?', 4)
+        ]
+      },
+      /* ---------------- Sesión 6 ---------------- */
+      {
+        label: '6 · Poemas 19-23', title: 'Sesión 6. Las nubes: la guerra y el exilio',
+        blocks: [
+          { t: 'lead', x: '***Las nubes*** (1937-1940) es el primer libro del exilio, escrito entre la guerra civil y la Segunda Guerra Mundial. Aparecen la **elegía patriótica**, la reflexión histórica y la soledad del desterrado.' },
+          { t: 'card', eyebrow: 'Técnica nueva', title: 'El correlato objetivo', accent: 'oro', body: [
+            { t: 'p', x: 'Aprendido de **T. S. Eliot**: en lugar de expresar directamente el sentimiento, el poeta presenta una escena, un objeto o una figura que lo provoca en el lector. Las gaviotas del poema 22 son el ejemplo más claro.' }
+          ] },
+          poema(19, 'Elegía española (I) · «Dime, háblame»', 'Las nubes', [
+            '1. ¿Cómo se presenta a España en el poema?',
+            '2. ¿Qué tono tiene la invocación y qué recursos lo construyen?'
+          ], [
+            '**Tema:** dolor por la guerra civil e invocación a España como madre eterna.',
+            '**Símbolos:** flores caídas entre sangre y lodo (los muertos), velos cenicientos (luto), aurora que no llega (esperanza).',
+            '**Forma:** apóstrofe continuado, endecasílabos y heptasílabos sin rima, interrogaciones retóricas, tono de plegaria.'
+          ]),
+          poema(20, 'Elegía española (II) · A Vicente Aleixandre', 'Las nubes', [
+            '1. ¿Qué siente el poeta por España desde la distancia?',
+            '2. ¿Qué imagen de España ofrece la torre en ruinas?'
+          ], [
+            '**Tema:** amor doloroso a España desde el exilio; la tierra como única gloria cierta.',
+            '**Símbolos:** la nube rota en lluvia (distancia), el pájaro que vuelve al nido (fidelidad), la torre en ruinas (España destruida pero en pie).',
+            '**Forma:** endecasílabos blancos, condicionales, dedicatoria fraterna a Aleixandre, cierre casi testamentario.'
+          ], 'turquesa'),
+          poema(21, 'Impresión de destierro', 'Las nubes', [
+            '1. Resume la breve historia que cuenta el poema: dónde, quiénes, qué ocurre.',
+            '2. ¿Quién es el hombre silencioso y qué representa?',
+            '3. Interpreta la frase final del poema.'
+          ], [
+            '**Tema:** en un salón londinense la palabra «España» irrumpe como herida; dos exiliados comparten la orfandad.',
+            '**Símbolos:** Londres gris, el té, las plumas polvorientas (extranjería decadente); el hombre silencioso (doble del poeta); la esquina que lo borra.',
+            '**Forma:** narración mínima en primera persona, endecasílabos blancos, estilo directo en la sentencia final, ambiente a lo Eliot.'
+          ], 'terracota'),
+          poema(22, 'Gaviotas en los parques', 'Las nubes', [
+            '1. ¿Por qué las gaviotas son una imagen del exiliado?',
+            '2. Explica la paradoja del último verso.'
+          ], [
+            '**Tema:** las gaviotas, lejos del mar, atrapadas en la ciudad industrial: correlato del poeta desterrado.',
+            '**Símbolos:** las gaviotas (el exiliado), la ciudad de talleres (realidad inhóspita), las alas inútiles (libertad negada).',
+            '**Forma:** **correlato objetivo**, versos largos de base alejandrina, interrogación central, contraste naturaleza / ciudad.'
+          ]),
+          poema(23, 'Un español habla de su tierra', 'Las nubes', [
+            '1. ¿A quiénes llama «Caínes» el poeta y por qué?',
+            '2. ¿Qué tiene de tradicional la métrica del poema?'
+          ], [
+            '**Tema:** lamento del exiliado despojado de su tierra por los vencedores; fidelidad a España y amarga conciencia de no volver.',
+            '**Símbolos:** playas, castillos, conventos (España querida), Caín (fratricidio), el muerto final (destierro sin retorno).',
+            '**Forma:** **romance heptasilábico** con asonancia en los pares, apóstrofe a la tierra, cierre interrogativo amargo.'
+          ], 'turquesa'),
+          q('s6-cierre', '**Cierre de la sesión:** ¿cómo cambia la imagen de España entre el poema 19 y el 21?', 4)
+        ]
+      },
+      /* ---------------- Sesión 7 ---------------- */
+      {
+        label: '7 · Poemas 24-30', title: 'Sesión 7. Memoria, Góngora y Sansueña',
+        blocks: [
+          { t: 'lead', x: '***Como quien espera el alba*** (1941-1944), escrito en Glasgow y Cambridge, combina la meditación cultural con la memoria de la infancia sevillana. ***Vivir sin estar viviendo*** (1944-1949) toma su título de san Juan de la Cruz y consolida el **desdoblamiento** del yo en un «tú» y el mito de **Sansueña**.' },
+          poema(24, 'Tierra nativa', 'Como quien espera el alba', [
+            '1. ¿Qué elementos componen el paraíso de la infancia sevillana?',
+            '2. ¿Qué efecto produce hoy ese recuerdo? Comenta el símil final.'
+          ], [
+            '**Tema:** Sevilla y la infancia como paraíso perdido cuyo recuerdo hiere.',
+            '**Símbolos:** la luz (origen), limonero, fuente, enredadera (*locus amoenus* andaluz), la golondrina (fidelidad al origen), el puñal (dolor del recuerdo).',
+            '**Forma:** endecasílabos blancos, imágenes sensoriales, interrogaciones finales, de lo objetivo a lo subjetivo.'
+          ]),
+          poema(25, 'Góngora', 'Como quien espera el alba', [
+            '1. ¿Por qué Góngora es una máscara del propio Cernuda?',
+            '2. Comenta la ironía del verso final.'
+          ], [
+            '**Tema:** Góngora, humillado en vida e incomprendido después, como espejo del poeta exiliado y desdeñado.',
+            '**Símbolos:** el neblí (aspiración poética), las piedras arrojadas (incomprensión), Menéndez Pelayo (academicismo).',
+            '**Forma:** monólogo de versos largos, ironía corrosiva, anáfora «Harto de…», mezcla de registro culto y coloquial.'
+          ], 'terracota'),
+          poema(26, 'El indolente', 'Como quien espera el alba', [
+            '1. ¿Qué modo de vida propone el poema y a qué se opone?',
+            '2. Señala tres imágenes sensoriales y di a qué sentido apelan.'
+          ], [
+            '**Tema:** elogio de una vida sencilla y sensual al margen del comercio del mundo: utopía mediterránea.',
+            '**Símbolos:** jazmines y magnolias (belleza gratuita), vino, pan y fruta (plenitud mínima), las estrellas desde el río (contemplación).',
+            '**Forma:** endecasílabos blancos, tono idílico, estructura hipotética, clasicismo mediterráneo.'
+          ], 'turquesa'),
+          poema(27, 'Amando en el tiempo', 'Como quien espera el alba', [
+            '1. ¿Qué dolor describe el poema? ¿Por qué es a la vez universal y nuevo para cada amante?',
+            '2. ¿Qué relación tiene con el paraíso bíblico?'
+          ], [
+            '**Tema:** el tiempo sobre el cuerpo amado: ver envejecer lo que se ama.',
+            '**Símbolos:** polvo que enturbia la fuente (tiempo que deteriora), el Edén y el primer hombre (origen del dolor), el cuerpo como «cifra de gloria».',
+            '**Forma:** estrofas de cuatro endecasílabos blancos, símil extendido, tono filosófico sereno.'
+          ]),
+          poema(28, 'La sombra', 'Vivir sin estar viviendo', [
+            '1. ¿A quién busca el yo al despertar?',
+            '2. ¿Qué indica el final sobre la relación del poeta con su juventud?'
+          ], [
+            '**Tema:** el yo maduro busca al joven que fue; la pérdida ya ni siquiera duele.',
+            '**Símbolos:** la sombra (juventud ida), el camarada dormido (yo adolescente).',
+            '**Forma:** desdoblamiento en «tú», endecasílabos blancos, cierre sin patetismo que subraya el vacío.'
+          ], 'terracota'),
+          poema(29, 'Ser de Sansueña', 'Vivir sin estar viviendo', [
+            '1. ¿Qué es Sansueña y por qué Cernuda llama así a España?',
+            '2. Señala dos antítesis que definan el carácter del país.',
+            '3. Interpreta la repetición final.'
+          ], [
+            '**Tema:** identidad del exiliado: ser de una tierra que lo rechaza y no poder ser de otra.',
+            '**Símbolos:** Sansueña (nombre de la España mora en los romances carolingios: España mítica y trágica), meseta, chumberas y espartos (geografía), antítesis iglesia / timba, caricia / puñalada.',
+            '**Forma:** endecasílabos blancos, tres movimientos (paisaje, sociedad, presente), tono casi ensayístico, repetición «Vivir para ver esto».'
+          ], 'oro'),
+          poema(30, 'Viendo volver', 'Vivir sin estar viviendo', [
+            '1. ¿Qué ocurriría si el poeta volviera? ¿A quién encontraría?',
+            '2. Explica la imagen del río y su relación con el yo.'
+          ], [
+            '**Tema:** el regreso imposible: ni la tierra ni el yo son ya los mismos.',
+            '**Símbolos:** el río de Heráclito (yo cambiante), el «tú» de ayer (el yo joven que quedó en la tierra), el árbol solitario (espera inútil).',
+            '**Forma:** condicional sostenido («Irías, y verías»), desdoblamiento complejo, endecasílabos y heptasílabos.'
+          ], 'turquesa'),
+          q('s7-cierre', '**Cierre de la sesión:** ¿qué es el desdoblamiento del yo? Explícalo con los poemas 28 y 30.', 4)
+        ]
+      },
+      /* ---------------- Sesión 8 ---------------- */
+      {
+        label: '8 · Poemas 31-40', title: 'Sesión 8. Balance, amor tardío y despedida',
+        blocks: [
+          { t: 'lead', x: '***Con las horas contadas*** (1950-1956), entre EE. UU. y México, tiene tono crepuscular e incluye los «Poemas para un cuerpo», un ciclo de amor tardío. ***Desolación de la quimera*** (1956-1962), título tomado de un verso de Eliot, es un ajuste de cuentas con España y la tradición, y una despedida.' },
+          { t: 'aviso', x: 'Son diez poemas: si no te da tiempo en clase, termina los cinco de *Desolación de la quimera* en casa.' },
+          poema(31, 'Nocturno yanqui', 'Con las horas contadas', [
+            '1. ¿Qué hace el poeta en su habitación esa noche?',
+            '2. ¿Qué relación tiene la estrofa elegida con el estado del poeta?'
+          ], [
+            '**Tema:** balance existencial nocturno de una vida entregada a la poesía y al deseo nunca colmado.',
+            '**Símbolos:** lámpara y cortina (celda íntima), reloj y sangre (el tiempo), el ave que huye de la mano (juventud perdida).',
+            '**Forma:** cuartetas con **pie quebrado** que imitan la respiración del insomne, monólogo interior, ecos de santa Teresa y fray Luis, cierre lapidario.'
+          ]),
+          poema(32, 'In memoriam A. G.', 'Con las horas contadas', [
+            '1. ¿Quién es A. G. y qué significó para Cernuda?',
+            '2. ¿Qué juicio hace el poema sobre el mundo sin él?'
+          ], [
+            '**Tema:** elegía a André Gide, maestro moral en cuya obra Cernuda aprendió a aceptarse.',
+            '**Símbolos:** la sombra noble (magisterio), los libros (presencia), el mundo «sin virtud».',
+            '**Forma:** endecasílabos blancos, tono sobrio, cierre sentencioso, dedicatoria en iniciales.'
+          ], 'turquesa'),
+          poema(33, 'Otra fecha', 'Con las horas contadas', [
+            '1. ¿En qué ocasión se sitúa el poema y qué balance hace el yo?',
+            '2. ¿Por qué el paisaje mexicano le recuerda a Andalucía?'
+          ], [
+            '**Tema:** meditación de cumpleaños en el exilio: el yo apenas cambia y el futuro todavía tienta.',
+            '**Símbolos:** nopal y palma (México como espejo andaluz), el señuelo del futuro, el «no sé qué».',
+            '**Forma:** estrofas de versos cortos, concisión epigramática, antítesis sutiles, cierre paradójico sobre la fe.'
+          ]),
+          poema(34, 'Sombra de mí', 'Con las horas contadas', [
+            '1. Según el poema, ¿quién crea el amor: el amante o el amado?',
+            '2. ¿Por qué el poeta da las gracias al final?'
+          ], [
+            '**Tema:** el amado es sombra del amor que ya existía en el amante, que solo esperaba un pretexto.',
+            '**Símbolos:** la sombra (proyección del amor interior).',
+            '**Forma:** tono confesional, endecasílabos y heptasílabos sin rima, estructura argumentativa (tesis y agradecimiento), paradoja central.'
+          ], 'terracota'),
+          poema(35, 'Precio de un cuerpo', 'Con las horas contadas', [
+            '1. ¿Qué «precio» paga el amante? ¿Quién lo cobra?',
+            '2. Relaciona el poema con la tradición del amor como enfermedad.'
+          ], [
+            '**Tema:** la servidumbre del amante ante la belleza: cada instante de goce se paga con angustia.',
+            '**Símbolos:** el cuerpo hermoso (trampa inconsciente), el amante (presa), el infierno (deseo no saciado).',
+            '**Forma:** registro reflexivo y aforístico, paréntesis explicativo, antítesis goce / precio, lucidez quevediana.'
+          ], 'turquesa'),
+          poema(36, 'Niño tras un cristal', 'Desolación de la quimera', [
+            '1. ¿Qué hace el niño y qué todavía no sabe?',
+            '2. Interpreta el verso final aislado.'
+          ], [
+            '**Tema:** el último instante de la inocencia antes de que el tiempo empiece su acecho.',
+            '**Símbolos:** el cristal (protege y separa), la lámpara y el libro de estampas (infancia), la perla que se forma en la sombra (el dolor y la poesía futuros).',
+            '**Forma:** endecasílabos y heptasílabos, imaginería pictórica, cierre simbólico aislado.'
+          ]),
+          poema(37, 'Birds in the night', 'Desolación de la quimera', [
+            '1. ¿Qué hipocresía denuncia el poema?',
+            '2. ¿Cómo construye Cernuda la ironía? Pon un ejemplo.'
+          ], [
+            '**Tema:** la sociedad que persiguió a Rimbaud y Verlaine les pone ahora una lápida y los explota.',
+            '**Símbolos:** la lápida de Londres (reconocimiento tardío), Rimbaud y Verlaine (poetas malditos), la cucaracha (la humanidad detestada).',
+            '**Forma:** versículo de ritmo prosaico, sarcasmo, estilo directo que parodia al público, intertextualidad, final brutal.'
+          ], 'terracota'),
+          poema(38, 'Pregunta vieja, vieja respuesta', 'Desolación de la quimera', [
+            '1. ¿Cuál es la pregunta y quién la responde?',
+            '2. ¿Qué queda del amor según la respuesta final?'
+          ], [
+            '**Tema:** respuesta tardía a la pregunta juvenil sobre adónde va el amor: desaparece y deja su sombra, la lujuria.',
+            '**Símbolos:** juguetes rotos (amores pasados), polvo (tiempo).',
+            '**Forma:** estructura circular, desdoblamiento entre el que preguntó y el que responde, versos cortos, tono escéptico.'
+          ], 'turquesa'),
+          poema(39, 'Peregrino', 'Desolación de la quimera', [
+            '1. ¿Qué responde el poeta a la posibilidad de volver?',
+            '2. Explica la inversión del mito de Ulises.',
+            '3. ¿Qué valor tienen los imperativos dirigidos a sí mismo?'
+          ], [
+            '**Tema:** afirmación orgullosa del destino errante: el verdadero peregrino no regresa.',
+            '**Símbolos:** Ulises, Ítaca y Penélope (el retorno, negado), el camino y la tierra nunca pisada (libertad del exiliado).',
+            '**Forma:** intertextualidad homérica invertida, imperativos («Sigue, sigue adelante»), endecasílabos blancos, cierre ascendente.'
+          ], 'oro'),
+          poema(40, 'Despedida', 'Desolación de la quimera', [
+            '1. ¿A quiénes se despide el poeta y por qué debe pasar de largo?',
+            '2. ¿Por qué se considera este poema un testamento poético?'
+          ], [
+            '**Tema:** despedida digna de la juventud y la belleza, con la esperanza de reencontrarlas en otra vida.',
+            '**Símbolos:** los muchachos (juventud y amor inaccesibles), la mano de viejo (renuncia), el hilo roto (continuidad más allá).',
+            '**Forma:** apóstrofe, repeticiones graves («Adiós, adiós…»), versos largos y cortos, contraste juventud / vejez.',
+            '**Por qué importa:** último poema del libro y de toda *La realidad y el deseo*.'
+          ], 'terracota')
+        ]
+      },
+      /* ---------------- Sesión 9 ---------------- */
+      {
+        label: '9 · Temas y símbolos', title: 'Sesión 9. Leer la antología como un todo',
+        blocks: [
+          { t: 'lead', x: 'En el examen te darán un poema, pero las mejores respuestas lo **relacionan con otros** y con la trayectoria del autor. Esta sesión sirve para eso.' },
+          { t: 'card', eyebrow: 'Seis grandes temas', title: 'Completa con los números de los poemas', body: [
+            { t: 'table', head: ['Tema', 'Qué significa en Cernuda'], rows: [
+              ['**El amor**', 'Núcleo de la obra: presentido, frustrado, pleno, fugaz, recordado.'],
+              ['**La soledad**', 'Vocación del poeta, lugar donde encuentra su verdad.'],
+              ['**La belleza**', 'Ideal inalcanzable que fascina y hiere: el cuerpo, la naturaleza.'],
+              ['**El tiempo**', 'Anhelo de juventud, nostalgia de la infancia, conciencia de la vejez.'],
+              ['**La naturaleza**', 'Mundo armónico frente al caos burgués; Andalucía y México como paraísos.'],
+              ['**España y el exilio**', 'Patria madre dolida, Sansueña, destierro físico e interior.']
+            ] },
+            q('tm-amor', 'El amor: tres poemas de etapas distintas y cómo cambia la visión', 4),
+            q('tm-soledad', 'La soledad: dos poemas'),
+            q('tm-tiempo', 'El tiempo y la juventud perdida: tres poemas', 4),
+            q('tm-espana', 'España y el exilio: tres poemas', 4)
+          ] },
+          { t: 'card', eyebrow: 'Símbolos', title: 'Diccionario de símbolos cernudianos', accent: 'turquesa', body: [
+            { t: 'table', head: ['Símbolo', 'Sentido', 'Poemas'], rows: [
+              ['La noche', 'Intimidad, refugio, espacio amoroso', '1'],
+              ['El muro', 'Frontera con el otro, prisión del deseo', '6, 8'],
+              ['El mar', 'Libertad, eros, disolución del yo', '3, 10, 13, 18'],
+              ['La luz', 'Origen, Andalucía, plenitud', '8, 24'],
+              ['La sombra', 'El yo del pasado, el amado idealizado', '28, 34, 38'],
+              ['El ángel', 'El amor como fuerza terrible (Bécquer)', '12, 13, 17'],
+              ['Las nubes', 'Fugacidad, exilio, paso del tiempo', '16, 20'],
+              ['El peregrino', 'El yo sin patria, la vida como camino', '39']
+            ] },
+            q('sm-1', 'Elige un símbolo y explica cómo cambia su sentido en dos poemas distintos.', 4)
+          ] },
+          { t: 'card', eyebrow: 'Recursos y técnicas', title: 'Lo que más se pregunta de la forma', accent: 'terracota', body: [
+            { t: 'list', items: [
+              '**Desdoblamiento del yo** en un «tú»: 28, 30, 38, 39.',
+              '**Correlato objetivo**: 21, 22.',
+              '**Máscaras** del poeta: el farero (18), Góngora (25), el peregrino (39).',
+              '**Intertextualidad**: Bécquer (12), san Juan (título de *Vivir sin estar viviendo*), Heráclito (30), Homero (39), Eliot (21, 22 y el título de *Desolación de la quimera*), Rimbaud y Verlaine (37), Gide (32).',
+              '**Del verso clásico al libre**: heptasílabos (1), cuartetos (2), verso libre surrealista (3-11), endecasílabo blanco (20, 24, 29), romance (23), pie quebrado (31).'
+            ] },
+            q('rc-1', 'Explica en 60-90 palabras la diferencia entre desdoblamiento y correlato objetivo, con un ejemplo de cada uno.', 4)
+          ] },
+          { t: 'card', eyebrow: 'Relaciones', title: 'Parejas de poemas para comparar', accent: 'oro', body: [
+            { t: 'p', x: 'Elige **dos** parejas y escribe qué tienen en común y en qué se diferencian.' },
+            { t: 'list', items: [
+              '1 «La noche a la ventana» y 40 «Despedida»: el deseo al principio y al final de la obra.',
+              '8 «Si el hombre pudiera decir» y 35 «Precio de un cuerpo»: el amor joven y el amor maduro.',
+              '16 «Adolescente fui…» y 36 «Niño tras un cristal»: la infancia y la adolescencia.',
+              '24 «Tierra nativa» y 29 «Ser de Sansueña»: dos imágenes de la tierra natal.',
+              '30 «Viendo volver» y 39 «Peregrino»: ante el regreso.',
+              '25 «Góngora» y 37 «Birds in the night»: el poeta y la sociedad.'
+            ] },
+            q('pr-1', 'Primera pareja', 5),
+            q('pr-2', 'Segunda pareja', 5)
+          ] }
+        ]
+      },
+      /* ---------------- Sesión 10 ---------------- */
+      {
+        label: '10 · Selectividad', title: 'Sesión 10. La pregunta 5b de la PEvAU',
+        blocks: [
+          { t: 'badge', kind: 'oficial', x: 'Oficial · Orientaciones PEvAU 2026-27' },
+          { t: 'table', head: ['Qué se pide', 'Puntos'], rows: [
+            ['Tres cuestiones sobre un texto de la lectura: aspectos temáticos, formales y contextuales', '1,5 (0,5 cada una)'],
+            ['Calificación', 'En tramos de 0,25'],
+            ['Expresión, ortografía y presentación', 'Hasta 2 puntos de descuento en todo el examen']
+          ] },
+          { t: 'card', eyebrow: 'Método', title: 'Cómo es una respuesta de 0,5 sobre un poema', accent: 'terracota', body: [
+            { t: 'list', ordered: true, items: [
+              '**Sitúa**: libro, etapa y, si ayuda, circunstancia vital (exilio, desengaño, amor tardío).',
+              '**Explica** con un dato concreto del poema: una imagen, un símbolo, un recurso, un verso breve.',
+              '**Relaciona** con el sentido global: el conflicto realidad / deseo o la evolución del autor.'
+            ] },
+            { t: 'p', x: 'Entre **60 y 90 palabras** por cuestión. No cuentes la biografía de Cernuda si no te la piden.' }
+          ] },
+          { t: 'card', eyebrow: 'Lo que resta', title: 'Errores frecuentes', body: [
+            { t: 'list', items: [
+              'Parafrasear el poema verso a verso en lugar de responder a la cuestión.',
+              'Decir «es un poema de amor» sin precisar **qué visión** del amor y de qué etapa.',
+              'Nombrar un recurso sin explicar su **efecto**.',
+              'Confundir libros: *Donde habite el olvido* no es surrealista; *Las nubes* no es la etapa final.',
+              'Atribuir a Cernuda rasgos de otro autor del 27 por inercia.'
+            ] }
+          ] },
+          { t: 'badge', kind: 'dep', x: 'Simulacros del departamento · no oficial' },
+          { t: 'aviso', x: 'Ten delante solo el poema en la antología de clase (botones de las sesiones 3 a 8). Tu profesora publicará las respuestas modelo cuando hayáis entregado los simulacros.' },
 
-function doGet() {
-  return salida_({ ok: true, servicio: 'Cernuda 2º Bach', estado: 'funcionando' });
-}
+          { t: 'h2', x: 'Simulacro A · Poema 8, «Si el hombre pudiera decir»' },
+          resp('sa-1', '1. Sitúe el poema en el libro al que pertenece y en la trayectoria de Cernuda.'),
+          resp('sa-2', '2. Explique cómo se manifiesta en el poema el conflicto entre la realidad y el deseo.'),
+          resp('sa-3', '3. Comente el sentido de la paradoja de la libertad y su función en el poema.'),
+          { t: 'selfscore', id: 'sa', title: 'Autocorrección del simulacro A', max: 1.5, groups: scoreSim },
 
-function doPost(e) {
-  var lock = LockService.getScriptLock();
-  try {
-    lock.waitLock(25000);
-    var d = JSON.parse(e.postData.contents);
-    var alumna = String(d.alumna || '').replace(/\s+/g, ' ').trim();
-    var codigo = String(d.codigo || '').replace(/\D/g, '');
-    if (alumna.split(' ').length < 2 || codigo.length !== 4) return salida_({ ok: false, error: 'datos' });
-    var id = normaliza_(alumna);
-    var grupo = String(d.grupo || '');
+          { t: 'h2', x: 'Simulacro B · Poema 12, «Donde habite el olvido»' },
+          resp('sb-1', '1. Explique el tema del poema y su relación con el título del libro.'),
+          resp('sb-2', '2. Relacione el poema con la influencia de Bécquer.'),
+          resp('sb-3', '3. Interprete dos símbolos del poema.'),
+          { t: 'selfscore', id: 'sb', title: 'Autocorrección del simulacro B', max: 1.5, groups: scoreSim },
 
-    if (!compruebaCodigo_(id, alumna, grupo, codigo)) return salida_({ ok: false, error: 'codigo' });
+          { t: 'h2', x: 'Simulacro C · Poema 21, «Impresión de destierro»' },
+          resp('sc-1', '1. Sitúe el poema en su contexto histórico y biográfico.'),
+          resp('sc-2', '2. Explique qué representa el hombre silencioso.'),
+          resp('sc-3', '3. Comente un rasgo formal que distinga este poema de los de la etapa surrealista.'),
+          { t: 'selfscore', id: 'sc', title: 'Autocorrección del simulacro C', max: 1.5, groups: scoreSim },
 
-    if (d.accion === 'recuperar') {
-      var cuenta = d.registrar !== false;
-      if (cuenta) registraAcceso_(alumna, grupo, 'Abre la página', '');
-      actualizaResumen_(id, alumna, grupo, cuenta);
-      return salida_({ ok: true, datos: respuestasDe_(id) });
-    }
-    if (d.accion === 'guardar') {
-      var n = guarda_(id, alumna, grupo, d.items || []);
-      if (n) registraAcceso_(alumna, grupo, 'Envía respuestas', n);
-      actualizaResumen_(id, alumna, grupo, false);
-      return salida_({ ok: true, guardadas: n });
-    }
-    return salida_({ ok: false, error: 'accion' });
-  } catch (err) {
-    return salida_({ ok: false, error: String(err) });
-  } finally {
-    try { lock.releaseLock(); } catch (e2) { /* nada */ }
+          { t: 'h2', x: 'Banco de preguntas para entrenar' },
+          { t: 'list', items: [
+            'Explique la evolución del tema amoroso desde *Los placeres prohibidos* hasta *Con las horas contadas*.',
+            '¿Qué rasgos surrealistas presenta el poema? (3, 4, 5, 6)',
+            'Explique el desdoblamiento del yo en el poema. (28, 30, 38)',
+            '¿Qué visión de España ofrece el poema? (19, 21, 23, 29)',
+            'Explique por qué el farero es una máscara del poeta. (18)',
+            'Relacione el poema con el tema del paraíso perdido. (16, 24, 36)',
+            'Explique la función de la intertextualidad en el poema. (12, 25, 30, 37, 39)',
+            'Comente la relación del poema con la poética de la Generación del 27. (2, 25)',
+            'Explique cómo aparece el paso del tiempo en el poema. (15, 27, 31, 33)',
+            'Justifique por qué el poema puede leerse como cierre de *La realidad y el deseo*. (40)'
+          ] },
+
+          { t: 'h2', x: 'Examen final de la unidad' },
+          { t: 'card', eyebrow: 'Condiciones de examen', title: 'Simulacro D en 15 minutos · Poema 39, «Peregrino»', accent: 'terracota', body: [
+            { t: 'p', x: 'Sin apuntes y sin consultar las pestañas anteriores. Solo el poema.' },
+            { t: 'timer', minutes: 15, label: 'Tres cuestiones: 15 minutos' },
+            resp('sd-1', '1. Sitúe el poema en la última etapa de Cernuda y explique su relación con el exilio.'),
+            resp('sd-2', '2. Explique la relación intertextual con la *Odisea*.'),
+            resp('sd-3', '3. Comente la función de los imperativos y de la segunda persona.'),
+            { t: 'selfscore', id: 'sd', title: 'Autocorrección del simulacro D', max: 1.5, groups: scoreSim }
+          ] },
+          { t: 'copy', x: 'Copiar todas mis respuestas', note: 'Si tu profesora te pide entregar tu trabajo, copia tus respuestas y pégalas donde te indique.' }
+        ]
+      }
+    ]
+  };
+})();
+
+(function () {
+  'use strict';
+
+  var D = window.MODULO;
+  var PFX = D.prefix;
+  var writeFields = [];
+
+  /* ---------- almacenamiento local (solo comodidad de la alumna) ---------- */
+  function save(key, value) {
+    try { localStorage.setItem(PFX + key, value); } catch (e) { /* sin almacenamiento */ }
+    if (window.MOTOR && window.MOTOR.alGuardar) { window.MOTOR.alGuardar(key); }
   }
-}
-
-/* La primera vez se registra el código; después tiene que coincidir */
-function compruebaCodigo_(id, alumna, grupo, codigo) {
-  var h = hoja_('Alumnas');
-  var filas = h.getDataRange().getValues();
-  for (var i = 1; i < filas.length; i++) {
-    if (filas[i][4] === id) {
-      if (String(filas[i][3]).replace(/\D/g, '').padStart(4, '0') !== codigo) return false;
-      if (grupo && filas[i][2] !== grupo) h.getRange(i + 1, 3).setValue(grupo);
-      return true;
-    }
+  /* Contexto de cada campo (sesión y ficha) para etiquetarlo en la hoja de la profesora */
+  var CTX = { tab: '', card: '' };
+  function load(key) {
+    try { return localStorage.getItem(PFX + key); } catch (e) { return null; }
   }
-  h.appendRow([new Date(), alumna, grupo, "'" + codigo, id]);
-  return true;
-}
-
-function registraAcceso_(alumna, grupo, accion, n) {
-  hoja_('Accesos').appendRow([new Date(), alumna, grupo, accion, n]);
-}
-
-function guarda_(id, alumna, grupo, items) {
-  var h = hoja_('Respuestas');
-  var filas = h.getDataRange().getValues();
-  var indice = {};
-  for (var i = 1; i < filas.length; i++) indice[filas[i][8]] = i + 1;
-  var ahora = new Date();
-  var nuevas = [];
-  var n = 0;
-  items.forEach(function (it) {
-    if (!it || !it.clave) return;
-    var clave = id + '|' + it.clave;
-    var texto = String(it.texto || '');
-    var fila = [ahora, alumna, grupo, it.sesion || '', it.poema || '', it.apartado || it.clave, texto, it.palabras || 0, clave];
-    if (indice[clave]) {
-      if (String(filas[indice[clave] - 1][6]) === texto) return;
-      h.getRange(indice[clave], 1, 1, fila.length).setValues([fila]);
-    } else {
-      if (!texto.trim()) return;
-      nuevas.push(fila);
-    }
-    n++;
-  });
-  if (nuevas.length) h.getRange(h.getLastRow() + 1, 1, nuevas.length, nuevas[0].length).setValues(nuevas);
-  return n;
-}
-
-function respuestasDe_(id) {
-  var filas = hoja_('Respuestas').getDataRange().getValues();
-  var datos = {};
-  var pref = id + '|';
-  for (var i = 1; i < filas.length; i++) {
-    var clave = String(filas[i][8]);
-    if (clave.indexOf(pref) === 0) datos[clave.slice(pref.length)] = String(filas[i][6]);
+  function debounce(fn, ms) {
+    var t = null;
+    return function () {
+      var args = arguments;
+      if (t) { clearTimeout(t); }
+      t = setTimeout(function () { fn.apply(null, args); }, ms);
+    };
   }
-  return datos;
-}
 
-function actualizaResumen_(id, alumna, grupo, esAcceso) {
-  var resp = hoja_('Respuestas').getDataRange().getValues();
-  var total = 0;
-  var poemas = {};
-  var pref = id + '|';
-  for (var i = 1; i < resp.length; i++) {
-    if (String(resp[i][8]).indexOf(pref) === 0 && String(resp[i][6]).trim()) {
-      total++;
-      if (resp[i][4] !== '') poemas[resp[i][4]] = true;
-    }
+  /* ---------- utilidades DOM ---------- */
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) { n.className = cls; }
+    if (text !== undefined && text !== null) { n.textContent = text; }
+    return n;
   }
-  var lista = Object.keys(poemas).map(Number).sort(function (a, b) { return a - b; });
-  var h = hoja_('Resumen');
-  var filas = h.getDataRange().getValues();
-  var fila = -1;
-  for (var j = 1; j < filas.length; j++) if (normaliza_(filas[j][0]) === id) { fila = j + 1; break; }
-  if (fila === -1) {
-    h.appendRow([alumna, grupo, new Date(), esAcceso ? 1 : 0, total, lista.length, lista.join(', ')]);
+  function add(parent) {
+    for (var i = 1; i < arguments.length; i++) {
+      if (arguments[i]) { parent.appendChild(arguments[i]); }
+    }
+    return parent;
+  }
+  /* Marcado mínimo: ***negrita cursiva***, **negrita**, *cursiva*, ==resaltado== */
+  function inline(parent, s) {
+    var parts = String(s).split(/(\*\*\*[^*]+\*\*\*|\*\*[^*]+\*\*|==[^=]+==|\*[^*]+\*)/g);
+    for (var i = 0; i < parts.length; i++) {
+      var p = parts[i];
+      if (!p) { continue; }
+      if (p.indexOf('***') === 0 && p.length > 6) {
+        var st = el('strong');
+        add(st, el('em', null, p.slice(3, -3)));
+        parent.appendChild(st);
+      } else if (p.indexOf('**') === 0 && p.length > 4) {
+        parent.appendChild(el('strong', null, p.slice(2, -2)));
+      } else if (p.indexOf('==') === 0 && p.length > 4) {
+        parent.appendChild(el('mark', 'marcador', p.slice(2, -2)));
+      } else if (p.charAt(0) === '*' && p.length > 2) {
+        parent.appendChild(el('em', null, p.slice(1, -1)));
+      } else {
+        parent.appendChild(document.createTextNode(p));
+      }
+    }
+    return parent;
+  }
+  function plain(s) {
+    return String(s).replace(/\*\*\*|\*\*|==|\*/g, '');
+  }
+  function countWords(s) {
+    var t = String(s).trim();
+    if (!t) { return 0; }
+    return t.split(/\s+/).filter(function (w) { return /[0-9A-Za-zÁÉÍÓÚÜÑáéíóúüñ]/.test(w); }).length;
+  }
+  function fmtScore(n) {
+    return n.toFixed(2).replace('.', ',');
+  }
+  function scoreOptions(max) {
+    var out = [];
+    for (var v = 0; v <= max + 0.0001; v += 0.25) { out.push(Math.round(v * 100) / 100); }
+    return out;
+  }
+
+  /* ---------- bloques ---------- */
+  var R = {};
+
+  R.h2 = function (b) { return inline(el('h2'), b.x); };
+  R.h3 = function (b) { return inline(el('h3'), b.x); };
+  R.p = function (b) { return inline(el('p', b.cls || null), b.x); };
+  R.lead = function (b) { return inline(el('p', 'lead'), b.x); };
+
+  R.aviso = function (b) {
+    var box = el('div', 'aviso');
+    if (b.title) { add(box, el('p', 'aviso-titulo', b.title)); }
+    add(box, inline(el('p'), b.x));
+    return box;
+  };
+
+  R.badge = function (b) {
+    var cls = b.kind === 'oficial' ? 'badge badge-oficial' : 'badge badge-dep';
+    return el('span', cls, b.x);
+  };
+
+  R.list = function (b) {
+    var ul = el(b.ordered ? 'ol' : 'ul', 'lista');
+    b.items.forEach(function (it) { add(ul, inline(el('li'), it)); });
+    return ul;
+  };
+
+  R.table = function (b) {
+    var wrap = el('div', 'tabla-wrap');
+    var t = el('table', 'tabla');
+    if (b.head) {
+      var thead = el('thead');
+      var tr = el('tr');
+      b.head.forEach(function (h) { add(tr, inline(el('th'), h)); });
+      add(thead, tr);
+      add(t, thead);
+    }
+    var tb = el('tbody');
+    b.rows.forEach(function (r) {
+      var tr2 = el('tr');
+      r.forEach(function (c) { add(tr2, inline(el('td'), c)); });
+      add(tb, tr2);
+    });
+    add(t, tb);
+    return add(wrap, t);
+  };
+
+  R.card = function (b) {
+    var c = el('section', 'card' + (b.accent ? ' card-' + b.accent : ''));
+    if (b.eyebrow) { add(c, el('p', 'card-eyebrow', b.eyebrow)); }
+    if (b.title) { add(c, inline(el('h3', 'card-titulo'), b.title)); }
+    var prevCard = CTX.card;
+    CTX.card = plain(b.title || b.eyebrow || '');
+    renderBlocks(c, b.body || []);
+    CTX.card = prevCard;
+    return c;
+  };
+
+  /* Botón que abre un documento externo en otra pestaña */
+  R.link = function (b) {
+    var wrap = el('p', 'enlace');
+    var a = el('a', 'boton boton-sec', b.x + ' ↗');
+    a.href = b.href;
+    a.target = '_blank';
+    a.rel = 'noopener';
+    return add(wrap, a);
+  };
+
+  /* Bloque desplegable: claves para comprobar después de responder */
+  R.details = function (b) {
+    var d = el('details', 'claves');
+    add(d, el('summary', null, b.title || 'Ver claves'));
+    renderBlocks(d, b.body || []);
+    return d;
+  };
+
+  /* Campo de escritura con autoguardado y contador opcional */
+  R.write = function (b) {
+    var box = el('div', 'escritura');
+    var lab = el('label', 'escritura-label');
+    lab.htmlFor = 'w-' + b.id;
+    inline(lab, b.label);
+    add(box, lab);
+    if (b.hint) { add(box, inline(el('p', 'escritura-pista'), b.hint)); }
+    var ta = el('textarea', 'escritura-area');
+    ta.id = 'w-' + b.id;
+    ta.rows = b.rows || 6;
+    ta.spellcheck = false;
+    var prev = load('w-' + b.id);
+    if (prev) { ta.value = prev; }
+    add(box, ta);
+    var meta = el('div', 'escritura-meta');
+    var status = el('span', 'guardado', '');
+    var counter = null;
+    if (b.counter) {
+      counter = el('span', 'contador');
+      add(meta, counter);
+    }
+    add(meta, status);
+    add(box, meta);
+
+    function updateCount() {
+      if (!counter) { return; }
+      var n = countWords(ta.value);
+      var min = b.min || 200;
+      var max = b.max || 250;
+      var msg = n + ' palabras';
+      counter.className = 'contador';
+      if (n === 0) {
+        msg += ' · objetivo: ' + min + '-' + max;
+      } else if (n < min) {
+        msg += ' · faltan ' + (min - n);
+        counter.classList.add('contador-bajo');
+      } else if (n > max) {
+        msg += ' · sobran ' + (n - max);
+        counter.classList.add('contador-alto');
+      } else {
+        msg += ' · extensión correcta';
+        counter.classList.add('contador-ok');
+      }
+      counter.textContent = msg;
+    }
+    var persist = debounce(function () {
+      save('w-' + b.id, ta.value);
+      status.textContent = 'Guardado en este navegador';
+    }, 600);
+    ta.addEventListener('input', function () {
+      status.textContent = '…';
+      updateCount();
+      persist();
+    });
+    updateCount();
+    writeFields.push({ id: b.id, label: plain(b.label), node: ta, tab: CTX.tab, card: CTX.card });
+    return box;
+  };
+
+  /* Cuenta atrás */
+  R.timer = function (b) {
+    var box = el('div', 'reloj');
+    var label = el('p', 'reloj-label', b.label);
+    var disp = el('p', 'reloj-display');
+    var msg = el('p', 'reloj-msg');
+    var total = (b.minutes || 0) * 60;
+    var secs = total;
+    var h = null;
+    var bStart = el('button', 'boton', 'Iniciar');
+    function show() {
+      var m = Math.floor(secs / 60);
+      var s = secs % 60;
+      disp.textContent = (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+    }
+    function stop() {
+      if (h) { clearInterval(h); h = null; }
+      bStart.textContent = 'Reanudar';
+    }
+    function tick() {
+      secs--;
+      if (secs <= 0) {
+        secs = 0;
+        stop();
+        msg.textContent = 'Tiempo. Termina la frase que estás escribiendo y revisa.';
+        box.classList.add('reloj-fin');
+      }
+      show();
+    }
+    function start() {
+      if (h) { return; }
+      msg.textContent = '';
+      box.classList.remove('reloj-fin');
+      h = setInterval(tick, 1000);
+      bStart.textContent = 'En marcha';
+    }
+    function reset() {
+      stop();
+      secs = total;
+      bStart.textContent = 'Iniciar';
+      msg.textContent = '';
+      box.classList.remove('reloj-fin');
+      show();
+    }
+    var btns = el('div', 'reloj-botones');
+    bStart.type = 'button';
+    bStart.addEventListener('click', start);
+    var bPause = el('button', 'boton boton-sec', 'Pausar');
+    bPause.type = 'button';
+    bPause.addEventListener('click', stop);
+    var bReset = el('button', 'boton boton-sec', 'Reiniciar');
+    bReset.type = 'button';
+    bReset.addEventListener('click', reset);
+    add(btns, bStart, bPause, bReset);
+    show();
+    return add(box, label, disp, btns, msg);
+  };
+
+  /* Autocalificación con los criterios oficiales */
+  R.selfscore = function (b) {
+    var box = el('div', 'ejercicio autoeval');
+    if (b.title) { add(box, el('p', 'ejercicio-titulo', b.title)); }
+    if (b.intro) { add(box, inline(el('p', 'ejercicio-intro'), b.intro)); }
+    var totalEl = el('p', 'autoeval-total');
+    var sels = [];
+    function recalc() {
+      var t = 0;
+      sels.forEach(function (s) { t += Number(s.value || 0); });
+      if (t < 0) { t = 0; }
+      totalEl.textContent = 'Total: ' + fmtScore(t) + ' / ' + fmtScore(b.max);
+    }
+    b.groups.forEach(function (g, i) {
+      var row = el('div', 'autoeval-fila');
+      var lab = el('label', 'autoeval-label');
+      lab.htmlFor = 's-' + b.id + '-' + i;
+      inline(lab, g.label);
+      var sel = el('select', 'selector');
+      sel.id = 's-' + b.id + '-' + i;
+      scoreOptions(g.max).forEach(function (v) {
+        var o = el('option', null, fmtScore(v));
+        o.value = String(v);
+        add(sel, o);
+      });
+      var prev = load('s-' + b.id + '-' + i);
+      if (prev !== null) { sel.value = prev; }
+      sel.addEventListener('change', function () {
+        save('s-' + b.id + '-' + i, sel.value);
+        recalc();
+      });
+      sels.push(sel);
+      add(row, lab, sel);
+      add(box, row);
+    });
+    add(box, totalEl);
+    recalc();
+    return box;
+  };
+
+  /* Copiar todas las respuestas escritas */
+  R.copy = function (b) {
+    var wrap = el('div', 'copiar');
+    var btn = el('button', 'boton', b.x || 'Copiar mis respuestas');
+    btn.type = 'button';
+    var msg = el('span', 'copiar-msg');
+    btn.addEventListener('click', function () {
+      var lines = [D.title + ' · ' + D.course, ''];
+      writeFields.forEach(function (f) {
+        if (b.ids && b.ids.indexOf(f.id) === -1) { return; }
+        lines.push('## ' + f.label);
+        lines.push(f.node.value.trim() || '(sin respuesta)');
+        lines.push('');
+      });
+      var text = lines.join('\n');
+      function fallback() {
+        var ta = el('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); msg.textContent = 'Copiado.'; } catch (e) { msg.textContent = 'No se pudo copiar.'; }
+        document.body.removeChild(ta);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { msg.textContent = 'Copiado. Pégalo donde te indique tu profesora.'; }, fallback);
+      } else {
+        fallback();
+      }
+    });
+    if (b.note) { add(wrap, inline(el('p', 'copiar-nota'), b.note)); }
+    return add(wrap, btn, msg);
+  };
+
+  function renderBlocks(parent, blocks) {
+    blocks.forEach(function (b) {
+      var fn = R[b.t];
+      if (fn) { parent.appendChild(fn(b)); }
+    });
+  }
+
+  /* ---------- página ---------- */
+  function build() {
+    var root = document.getElementById('app');
+    var header = el('header', 'cabecera');
+    var hin = el('div', 'cabecera-in');
+    if (D.back) {
+      var back = el('a', 'volver', D.back.x);
+      back.href = D.back.href;
+      add(hin, back);
+    }
+    add(hin, el('p', 'eyebrow', D.eyebrow));
+    add(hin, el('h1', 'titulo', D.title));
+    if (D.subtitle) { add(hin, inline(el('p', 'subtitulo'), D.subtitle)); }
+    var nav = el('nav', 'pestanas');
+    nav.setAttribute('role', 'tablist');
+    add(hin, nav);
+    add(header, hin);
+    add(root, header, el('div', 'divisor'));
+
+    var main = el('main', 'contenido');
+    add(root, main);
+
+    var tabBtns = [];
+    var panels = [];
+    D.tabs.forEach(function (tab, i) {
+      var btn = el('button', 'pestana', tab.label);
+      btn.type = 'button';
+      btn.setAttribute('role', 'tab');
+      btn.addEventListener('click', function () { show(i); });
+      tabBtns.push(btn);
+      add(nav, btn);
+      var panel = el('section', 'panel');
+      panel.setAttribute('role', 'tabpanel');
+      CTX.tab = 'Sesión ' + (i + 1);
+      CTX.card = '';
+      add(panel, el('p', 'panel-eyebrow', 'Sesión ' + (i + 1) + ' de ' + D.tabs.length));
+      add(panel, el('h2', 'panel-titulo', tab.title || tab.label));
+      renderBlocks(panel, tab.blocks);
+      panels.push(panel);
+      add(main, panel);
+    });
+    if (D.footer) { add(main, inline(el('p', 'pie'), D.footer)); }
+
+    var bar = el('div', 'mininav');
+    var bPrev = el('button', 'mininav-btn', '← Anterior');
+    bPrev.type = 'button';
+    var pos = el('span', 'mininav-pos');
+    var bNext = el('button', 'mininav-btn', 'Siguiente →');
+    bNext.type = 'button';
+    add(bar, bPrev, pos, bNext);
+    add(root, bar);
+
+    var current = 0;
+    function show(i, noScroll) {
+      current = i;
+      panels.forEach(function (p, k) { p.hidden = k !== i; });
+      tabBtns.forEach(function (b, k) {
+        b.classList.toggle('activa', k === i);
+        b.setAttribute('aria-selected', k === i ? 'true' : 'false');
+      });
+      pos.textContent = (i + 1) + ' / ' + panels.length + ' · ' + D.tabs[i].label;
+      bPrev.disabled = i === 0;
+      bNext.disabled = i === panels.length - 1;
+      save('tab', String(i));
+      if (!noScroll) { window.scrollTo({ top: 0, behavior: 'smooth' }); }
+    }
+    bPrev.addEventListener('click', function () { if (current > 0) { show(current - 1); } });
+    bNext.addEventListener('click', function () { if (current < panels.length - 1) { show(current + 1); } });
+
+    window.MOTOR = window.MOTOR || {};
+    window.MOTOR.PFX = PFX;
+    window.MOTOR.campos = writeFields;
+    window.MOTOR.leer = load;
+    window.MOTOR.escribirSinAviso = function (k, v) { try { localStorage.setItem(PFX + k, v); } catch (e) { /* nada */ } };
+    window.MOTOR.contar = countWords;
+    window.MOTOR.mininav = bar;
+
+    var start = Number(load('tab'));
+    if (!(start >= 0 && start < panels.length)) { start = 0; }
+    show(start, true);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', build);
   } else {
-    var accesos = Number(filas[fila - 1][3] || 0) + (esAcceso ? 1 : 0);
-    h.getRange(fila, 1, 1, 7).setValues([[alumna, grupo || filas[fila - 1][1], new Date(), accesos, total, lista.length, lista.join(', ')]]);
+    build();
   }
-}
+})();
+
+/* ---------- Envío de respuestas a la hoja de la profesora ---------- */
+(function () {
+  'use strict';
+
+  /* Dirección del servicio de la profesora (Apps Script, termina en /exec). Vacía = la página funciona sin envío. */
+  var ENDPOINT = 'https://script.google.com/macros/s/AKfycbxjD2aihUe0mc3iNF2dgt8lJaRpp-_T9g-9okqgu6pfC0vaZXIewQi83J_Z2XM_ElOP/exec';
+  var GRUPOS = ['2º A', '2º B'];
+  var MODULO = 'Cernuda · La realidad y el deseo';
+  var ESPERA = 15000;
+  var activo = /^https:\/\/script\.google\.com\/macros\/s\/.+\/exec$/.test(ENDPOINT);
+
+  var M, pendientes = {}, enviado = {}, temporizador = null, enviando = false, bloqueado = false;
+  var barra, estado, nombreTxt, btnEnviar, btnCambiar;
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) { n.className = cls; }
+    if (text !== undefined && text !== null) { n.textContent = text; }
+    return n;
+  }
+  function boton(cls, text) { var b = el('button', cls, text); b.type = 'button'; return b; }
+
+  function identidad() {
+    try { return JSON.parse(localStorage.getItem(M.PFX + 'nube-identidad') || 'null'); } catch (e) { return null; }
+  }
+  function guardarIdentidad(id) { try { localStorage.setItem(M.PFX + 'nube-identidad', JSON.stringify(id)); } catch (e) { /* nada */ } }
+  function marcarConfirmada() { try { sessionStorage.setItem(M.PFX + 'nube-ok', '1'); } catch (e) { /* nada */ } }
+  function yaConfirmada() { try { return sessionStorage.getItem(M.PFX + 'nube-ok') === '1'; } catch (e) { return false; } }
+  function norm(t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ').trim(); }
+
+  function campo(id) {
+    for (var i = 0; i < M.campos.length; i++) { if (M.campos[i].id === id) { return M.campos[i]; } }
+    return null;
+  }
+  /* Lo que hay escrito ahora en el campo (aunque aún no se haya guardado en el navegador) */
+  function valor(id) {
+    var f = campo(id);
+    if (f && f.node) { return f.node.value; }
+    return M.leer('w-' + id) || '';
+  }
+  function clavesConTexto() {
+    return M.campos.filter(function (f) { return (valor(f.id) || '').trim(); }).map(function (f) { return f.id; });
+  }
+  function item(id) {
+    var f = campo(id);
+    var texto = valor(id);
+    var m = /^p(\d+)-\d+$/.exec(id);
+    var apartado = f ? [f.card, f.label].filter(Boolean).join(' · ') : id;
+    return { clave: id, sesion: f ? f.tab : '', poema: m ? Number(m[1]) : '', apartado: apartado, texto: texto, palabras: M.contar(texto) };
+  }
+  function carga(ids, idForzada) {
+    var id = idForzada || identidad();
+    return { accion: 'guardar', modulo: MODULO, alumna: id.nombre, grupo: id.grupo, codigo: id.codigo, items: ids.map(item) };
+  }
+
+  function programar(ms) {
+    if (temporizador) { clearTimeout(temporizador); }
+    temporizador = setTimeout(enviar, ms);
+    pintar('pendiente');
+  }
+
+  function enviar() {
+    temporizador = null;
+    if (bloqueado) { return; }
+    var ids = Object.keys(pendientes);
+    if (!ids.length) { pintar('ok'); return; }
+    if (enviando) { programar(3000); return; }
+    enviando = true;
+    pintar('enviando');
+    ids.forEach(function (k) { delete pendientes[k]; });
+    var paquete = carga(ids);
+    fetch(ENDPOINT, { method: 'POST', body: JSON.stringify(paquete) })
+      .then(function (r) { return r.json(); })
+      .then(function (res) {
+        enviando = false;
+        if (res && res.error === 'codigo') { pintar('codigo'); return; }
+        if (!res || !res.ok) { throw new Error('error'); }
+        paquete.items.forEach(function (it) { enviado[it.clave] = it.texto; });
+        try { localStorage.setItem(M.PFX + 'nube-ultimo', new Date().toISOString()); } catch (e) { /* nada */ }
+        if (Object.keys(pendientes).length) { programar(2000); } else { pintar('ok'); }
+      })
+      .catch(function () {
+        enviando = false;
+        ids.forEach(function (k) { pendientes[k] = true; });
+        pintar('error');
+        if (temporizador) { clearTimeout(temporizador); }
+        temporizador = setTimeout(enviar, 60000);
+      });
+  }
+
+  /* Al cerrar la pestaña o la tapa del Chromebook se envía lo pendiente al momento */
+  function enviarYa(idForzada, ids) {
+    if (bloqueado && !idForzada) { return; }
+    ids = ids || Object.keys(pendientes);
+    if (!ids.length || !navigator.sendBeacon) { return; }
+    var ok = navigator.sendBeacon(ENDPOINT, new Blob([JSON.stringify(carga(ids, idForzada))], { type: 'text/plain;charset=utf-8' }));
+    if (ok && !idForzada) { ids.forEach(function (k) { delete pendientes[k]; }); }
+  }
+
+  function hora(iso) {
+    var d = new Date(iso);
+    return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+  }
+
+  function pintar(modo) {
+    if (!estado) { return; }
+    var id = identidad();
+    nombreTxt.textContent = id ? id.nombre + (id.grupo ? ' · ' + id.grupo : '') : '';
+    btnEnviar.style.display = id ? '' : 'none';
+    btnCambiar.textContent = id ? 'Cambiar' : 'Identificarme';
+    var ultimo = null;
+    try { ultimo = localStorage.getItem(M.PFX + 'nube-ultimo'); } catch (e) { /* nada */ }
+    var msg = {
+      sin: 'Identifícate para que tus respuestas lleguen a tu profesora.',
+      ok: 'Todo enviado a tu profesora' + (ultimo ? ' (' + hora(ultimo) + ')' : '') + '.',
+      pendiente: 'Cambios pendientes: se enviarán en unos segundos.',
+      enviando: 'Enviando…',
+      error: 'No se ha podido enviar. Se reintentará solo; comprueba la conexión.',
+      recuperando: 'Buscando tus respuestas guardadas…',
+      codigo: 'Ese nombre ya está registrado con otro código. Pulsa «Cambiar» y escribe tu código.'
+    };
+    var m = id ? modo : 'sin';
+    estado.className = 'nube-estado ' + (m === 'error' || m === 'codigo' ? 'error' : m === 'sin' ? 'sin' : '');
+    estado.textContent = msg[m] || '';
+    colocar();
+  }
+
+  /* Al cambiar de alumna en el mismo ordenador se envía lo de la anterior y se vacía la página */
+  function cambiarDePersona(anterior) {
+    var ids = clavesConTexto();
+    if (anterior && ids.length) { enviarYa(anterior, ids); }
+    try {
+      for (var i = localStorage.length - 1; i >= 0; i--) {
+        var k = localStorage.key(i);
+        if (k && k.indexOf(M.PFX) === 0 && /^(w-|s-|nube-ultimo)/.test(k.slice(M.PFX.length))) { localStorage.removeItem(k); }
+      }
+    } catch (e) { /* nada */ }
+    Object.keys(pendientes).forEach(function (k) { delete pendientes[k]; });
+    /* Se vacía la pantalla y no se envía nada más hasta recargar con la nueva alumna */
+    M.campos.forEach(function (f) { if (f.node) { f.node.value = ''; } });
+    enviado = {};
+    bloqueado = true;
+    if (temporizador) { clearTimeout(temporizador); temporizador = null; }
+  }
+
+  function dialogo(obligatorio, avisoInicial) {
+    var id = identidad() || {};
+    var fondo = el('div', 'nube-fondo');
+    var caja = el('div', 'nube-dialogo');
+    caja.setAttribute('role', 'dialog');
+    caja.setAttribute('aria-modal', 'true');
+    var nombre = el('input'); nombre.type = 'text'; nombre.id = 'nube-nombre'; nombre.autocomplete = 'off'; nombre.placeholder = 'Nombre y dos apellidos';
+    var grupo = el('select'); grupo.id = 'nube-grupo';
+    var op0 = el('option', null, 'Elige tu grupo'); op0.value = ''; grupo.appendChild(op0);
+    GRUPOS.forEach(function (g) { var o = el('option', null, g); o.value = g; grupo.appendChild(o); });
+    var codigo = el('input'); codigo.type = 'text'; codigo.id = 'nube-codigo'; codigo.inputMode = 'numeric'; codigo.maxLength = 4; codigo.autocomplete = 'off'; codigo.placeholder = '4 cifras';
+    if (!obligatorio) {
+      nombre.value = id.nombre || '';
+      grupo.value = GRUPOS.indexOf(id.grupo) > -1 ? id.grupo : '';
+      codigo.value = id.codigo || '';
+    }
+    var aviso = el('p', 'nube-aviso', avisoInicial || '');
+    var aceptar = boton('boton', 'Guardar y continuar');
+    var fila = el('div', 'botones');
+    fila.appendChild(aceptar);
+    if (!obligatorio && identidad()) {
+      var cancelar = boton('boton boton-sec', 'Cancelar');
+      cancelar.addEventListener('click', cerrar);
+      fila.appendChild(cancelar);
+    }
+    caja.appendChild(el('h3', null, 'Identifícate'));
+    caja.appendChild(el('p', null, 'Para que tus respuestas lleguen a tu profesora tienes que identificarte. Escribe siempre el mismo nombre y el mismo código: con ellos recuperarás lo que ya habías escrito aunque el ordenador lo borre.'));
+    [['nube-nombre', 'Nombre y apellidos', nombre], ['nube-grupo', 'Grupo', grupo], ['nube-codigo', 'Código personal (inventa 4 cifras y no lo olvides)', codigo]].forEach(function (f) {
+      var l = el('label', null, f[1]); l.htmlFor = f[0];
+      caja.appendChild(l);
+      caja.appendChild(f[2]);
+    });
+    caja.appendChild(aviso);
+    caja.appendChild(fila);
+    fondo.appendChild(caja);
+    document.body.appendChild(fondo);
+    nombre.focus();
+
+    function cerrar() { if (fondo.parentNode) { fondo.parentNode.removeChild(fondo); } }
+    aceptar.addEventListener('click', function () {
+      var n = nombre.value.replace(/\s+/g, ' ').trim();
+      var c = codigo.value.replace(/\D/g, '');
+      if (n.split(' ').length < 2) { aviso.textContent = 'Escribe tu nombre y al menos un apellido.'; return; }
+      if (!grupo.value) { aviso.textContent = 'Elige tu grupo.'; return; }
+      if (c.length !== 4) { aviso.textContent = 'El código debe tener 4 cifras.'; return; }
+      var anterior = identidad();
+      var otra = anterior && (norm(anterior.nombre) !== norm(n) || anterior.codigo !== c);
+      if (otra) { cambiarDePersona(anterior); }
+      guardarIdentidad({ nombre: n, grupo: grupo.value, codigo: c });
+      marcarConfirmada();
+      cerrar();
+      recuperar(!!otra);
+    });
+  }
+
+  /* Cada vez que se abre la página, la alumna confirma quién es */
+  function confirmar() {
+    var id = identidad();
+    var fondo = el('div', 'nube-fondo');
+    var caja = el('div', 'nube-dialogo');
+    var si = boton('boton', 'Sí, soy yo');
+    var no = boton('boton boton-sec', 'No, soy otra persona');
+    caja.appendChild(el('h3', null, '¿Eres tú?'));
+    var p = el('p'); p.appendChild(el('strong', null, id.nombre)); p.appendChild(document.createTextNode(id.grupo ? ' · ' + id.grupo : ''));
+    caja.appendChild(p);
+    caja.appendChild(el('p', null, 'Tus respuestas se enviarán a tu profesora con este nombre.'));
+    var fila = el('div', 'botones'); fila.appendChild(si); fila.appendChild(no);
+    caja.appendChild(fila);
+    fondo.appendChild(caja);
+    document.body.appendChild(fondo);
+    si.focus();
+    function cerrar() { fondo.parentNode.removeChild(fondo); }
+    si.addEventListener('click', function () { cerrar(); marcarConfirmada(); recuperar(false); });
+    no.addEventListener('click', function () { cerrar(); dialogo(true); });
+  }
+
+  /* Trae de la hoja lo que la alumna ya había escrito, rellena lo que falte aquí y envía lo nuevo */
+  function recuperar(recargar) {
+    var id = identidad();
+    pintar('recuperando');
+    var registrar = true;
+    try { registrar = sessionStorage.getItem(M.PFX + 'nube-recargada') !== '1'; sessionStorage.removeItem(M.PFX + 'nube-recargada'); } catch (e) { /* nada */ }
+    fetch(ENDPOINT, { method: 'POST', body: JSON.stringify({ accion: 'recuperar', modulo: MODULO, alumna: id.nombre, grupo: id.grupo, codigo: id.codigo, registrar: registrar }) })
+      .then(function (r) { return r.json(); })
+      .then(function (res) {
+        if (res && res.error === 'codigo') {
+          pintar('codigo');
+          dialogo(false, 'Ese nombre ya está registrado con otro código. Revisa tu código.');
+          return;
+        }
+        if (!res || !res.ok) { throw new Error('sin respuesta'); }
+        var nube = res.datos || {};
+        Object.keys(nube).forEach(function (k) { enviado[k] = nube[k]; });
+        if (recargar) { recargarPagina(); return; }
+        var traidas = 0;
+        Object.keys(nube).forEach(function (k) {
+          if (!(M.leer('w-' + k) || '').trim() && nube[k]) { M.escribirSinAviso('w-' + k, nube[k]); traidas++; }
+        });
+        clavesConTexto().forEach(function (k) { if (valor(k) !== nube[k]) { pendientes[k] = true; } });
+        if (traidas) {
+          enviarYa();
+          recargarPagina();
+          return;
+        }
+        enviar();
+      })
+      .catch(function () {
+        if (recargar) { recargarPagina(); return; }
+        pintar('error');
+        if (temporizador) { clearTimeout(temporizador); }
+        temporizador = setTimeout(function () { recuperar(false); }, 60000);
+      });
+  }
+
+  function recargarPagina() {
+    try { sessionStorage.setItem(M.PFX + 'nube-recargada', '1'); } catch (e) { /* nada */ }
+    bloqueado = true;
+    window.location.reload();
+  }
+
+  function colocar() {
+    if (!barra || !M.mininav) { return; }
+    var h = M.mininav.offsetHeight;
+    barra.style.bottom = h + 'px';
+    document.body.style.paddingBottom = (h + barra.offsetHeight + 16) + 'px';
+  }
+
+  function montar() {
+    M = window.MOTOR;
+    if (!activo || !M || !M.campos) { return; }
+    M.alGuardar = function (key) {
+      var m = /^w-(.+)$/.exec(key);
+      if (!m || !identidad() || bloqueado) { return; }
+      if (enviado[m[1]] === valor(m[1])) { return; }
+      pendientes[m[1]] = true;
+      programar(ESPERA);
+    };
+    barra = el('div', 'nube');
+    var interior = el('div', 'nube-in');
+    nombreTxt = el('b', 'nube-nombre');
+    estado = el('span', 'nube-estado');
+    btnEnviar = boton('nube-btn', 'Enviar ahora');
+    btnCambiar = boton('nube-btn', 'Identificarme');
+    btnEnviar.addEventListener('click', function () {
+      clavesConTexto().forEach(function (k) { pendientes[k] = true; });
+      enviar();
+    });
+    btnCambiar.addEventListener('click', function () { dialogo(false); });
+    interior.appendChild(nombreTxt);
+    interior.appendChild(estado);
+    var botones = el('span'); botones.appendChild(btnEnviar); botones.appendChild(btnCambiar);
+    interior.appendChild(botones);
+    barra.appendChild(interior);
+    document.body.appendChild(barra);
+    window.addEventListener('resize', colocar);
+
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') { enviarYa(); } });
+    window.addEventListener('pagehide', function () { enviarYa(); });
+    window.addEventListener('online', function () { if (Object.keys(pendientes).length) { enviar(); } });
+
+    if (identidad()) {
+      pintar('ok');
+      if (yaConfirmada()) { setTimeout(function () { recuperar(false); }, 600); }
+      else { setTimeout(confirmar, 600); }
+    } else {
+      pintar('sin');
+      setTimeout(function () { dialogo(true); }, 600);
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function () { setTimeout(montar, 0); });
+  } else {
+    setTimeout(montar, 0);
+  }
+})();
+</script>
+</body>
+</html>
