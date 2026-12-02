@@ -1,0 +1,2646 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>El cuarto de atrás · 2º Bachillerato</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --azul: #1a4a7a;
+  --azul-osc: #0f2f4d;
+  --turquesa: #0e9aa7;
+  --terracota: #c64829;
+  --oro: #c9973a;
+  --crema: #faf7f1;
+  --tinta: #1f2a36;
+  --tinta-suave: #4a5866;
+  --linea: #e4ddd0;
+  --blanco: #ffffff;
+  --ok: #2e7d4f;
+  --no: #b3261e;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--crema);
+  color: var(--tinta);
+  font-family: 'Source Sans 3', 'Source Sans Pro', system-ui, sans-serif;
+  font-size: 17px;
+  line-height: 1.6;
+  padding-bottom: 72px;
+}
+h1, h2, h3, .titulo, .panel-titulo { font-family: 'Playfair Display', Georgia, serif; }
+
+/* Cabecera */
+.cabecera { background: var(--azul); color: var(--blanco); }
+.cabecera-in { max-width: 920px; margin: 0 auto; padding: 28px 16px 0; }
+.volver { display: inline-block; color: rgba(255,255,255,.8); font-size: 14px; text-decoration: none; margin-bottom: 10px; }
+.volver:hover { color: #fff; text-decoration: underline; }
+.eyebrow { color: #7fdce4; text-transform: uppercase; letter-spacing: .08em; font-size: 13px; font-weight: 600; margin: 0 0 6px; }
+.titulo { font-size: clamp(26px, 5vw, 38px); line-height: 1.15; margin: 0 0 8px; font-weight: 700; }
+.subtitulo { margin: 0 0 18px; color: rgba(255,255,255,.85); max-width: 680px; }
+.pestanas { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 0 16px; }
+.pestanas::-webkit-scrollbar { display: none; }
+.pestana {
+  flex: 0 0 auto; background: none; border: 0; border-bottom: 3px solid transparent;
+  color: rgba(255,255,255,.55); font: inherit; font-size: 15px; font-weight: 600;
+  padding: 12px 12px 10px; cursor: pointer; white-space: nowrap;
+}
+.pestana:hover { color: rgba(255,255,255,.85); }
+.pestana.activa { color: var(--blanco); border-bottom-color: var(--terracota); }
+.divisor { height: 3px; background: var(--terracota); }
+
+/* Contenido */
+.contenido { max-width: 920px; margin: 0 auto; padding: 24px 16px 32px; }
+.panel-eyebrow { color: var(--turquesa); text-transform: uppercase; letter-spacing: .08em; font-size: 12px; font-weight: 700; margin: 8px 0 2px; }
+.panel-titulo { font-size: clamp(24px, 4vw, 30px); color: var(--azul); margin: 0 0 16px; }
+h2 { color: var(--azul); font-size: 23px; margin: 32px 0 10px; }
+h3 { color: var(--azul-osc); font-size: 19px; margin: 22px 0 8px; }
+p { margin: 0 0 12px; }
+.lead { font-size: 18.5px; color: var(--tinta); }
+strong { font-weight: 700; }
+mark.marcador { background: #f6e6c4; color: inherit; padding: 0 2px; border-radius: 2px; }
+
+.badge { display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: 3px 9px; border-radius: 3px; margin: 4px 0 10px; }
+.badge-oficial { background: var(--azul-osc); color: var(--blanco); }
+.badge-dep { background: transparent; color: var(--oro); border: 1.5px solid var(--oro); }
+
+.aviso { background: var(--turquesa); color: var(--blanco); padding: 14px 18px; border-radius: 4px; margin: 18px 0; }
+.aviso p { margin: 0; }
+.aviso .aviso-titulo { font-weight: 700; margin-bottom: 4px; }
+.aviso strong { color: var(--blanco); }
+
+.lista { padding-left: 1.3em; margin: 0 0 14px; }
+.lista li { margin-bottom: 6px; }
+
+.tabla-wrap { overflow-x: auto; margin: 10px 0 18px; }
+.tabla { width: 100%; border-collapse: collapse; background: var(--blanco); font-size: 15.5px; min-width: 480px; }
+.tabla th { background: var(--azul-osc); color: var(--blanco); text-align: left; padding: 9px 10px; font-weight: 600; }
+.tabla td { padding: 9px 10px; border-bottom: 1px solid var(--linea); vertical-align: top; }
+
+.card { background: var(--blanco); border: 1px solid var(--linea); border-top: 4px solid var(--azul); border-radius: 4px; padding: 18px 20px 8px; margin: 18px 0; }
+.card-terracota { border-top-color: var(--terracota); }
+.card-oro { border-top-color: var(--oro); }
+.card-turquesa { border-top-color: var(--turquesa); }
+.card-eyebrow { color: var(--turquesa); text-transform: uppercase; letter-spacing: .08em; font-size: 12px; font-weight: 700; margin: 0 0 2px; }
+.card-titulo { margin-top: 0; }
+
+.item-cita { font-style: italic; margin-bottom: 8px; background: var(--blanco); border-left: 4px solid var(--oro); padding: 12px 14px; }
+
+/* Claves desplegables */
+.claves { background: #f6f1e6; border: 1.5px dashed var(--oro); border-radius: 4px; padding: 8px 14px; margin: 6px 0 16px; }
+.enlace { margin: 4px 0 10px; }
+.enlace .boton { font-size: 15px; padding: 7px 13px; }
+.claves summary { cursor: pointer; font-weight: 700; color: #8a6420; }
+.claves[open] summary { margin-bottom: 8px; }
+.claves .lista { margin-bottom: 4px; }
+
+.boton {
+  display: inline-block; background: var(--terracota); color: var(--blanco); border: 0; border-radius: 4px;
+  padding: 10px 16px; font: inherit; font-size: 15.5px; font-weight: 600; cursor: pointer; text-decoration: none;
+}
+.boton:hover { filter: brightness(1.08); }
+.boton-sec { background: transparent; color: var(--terracota); border: 1.5px solid var(--terracota); }
+
+.ejercicio { background: var(--blanco); border: 1px solid var(--linea); border-left: 4px solid var(--terracota); border-radius: 4px; padding: 16px 18px; margin: 18px 0; }
+.ejercicio-titulo { font-weight: 700; color: var(--terracota); margin-bottom: 6px; }
+.ejercicio-intro { color: var(--tinta-suave); }
+.selector { font: inherit; font-size: 15.5px; padding: 6px 8px; border: 1.5px solid var(--linea); border-radius: 4px; background: var(--crema); color: var(--tinta); max-width: 100%; }
+
+/* Escritura */
+.escritura { margin: 16px 0 20px; }
+.escritura-label { display: block; font-weight: 600; color: var(--azul-osc); margin-bottom: 4px; }
+.escritura-pista { font-size: 15px; color: var(--tinta-suave); margin-bottom: 6px; }
+.escritura-area {
+  width: 100%; font: inherit; font-size: 16.5px; line-height: 1.55; padding: 12px; border: 1.5px solid var(--linea);
+  border-radius: 4px; background: var(--blanco); color: var(--tinta); resize: vertical;
+}
+.escritura-area:focus { outline: none; border-color: var(--azul); }
+.escritura-meta { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 14px; color: var(--tinta-suave); margin-top: 4px; }
+.contador { font-weight: 600; }
+.contador-bajo { color: var(--oro); }
+.contador-alto { color: var(--no); }
+.contador-ok { color: var(--ok); }
+
+.reloj { background: var(--azul-osc); color: var(--blanco); border-radius: 4px; padding: 14px 18px; margin: 16px 0; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
+.reloj p { margin: 0; }
+.reloj-label { font-weight: 600; flex: 1 1 200px; }
+.reloj-display { font-family: 'Playfair Display', Georgia, serif; font-size: 30px; font-variant-numeric: tabular-nums; }
+.reloj-botones { display: flex; gap: 6px; flex-wrap: wrap; }
+.reloj .boton-sec { color: var(--blanco); border-color: rgba(255,255,255,.6); }
+.reloj-msg { flex-basis: 100%; color: #ffd9cf; font-weight: 600; }
+.reloj-msg:empty { display: none; }
+.reloj-fin { background: var(--terracota); }
+
+.autoeval-fila { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 8px 0; border-top: 1px solid var(--linea); flex-wrap: wrap; }
+.autoeval-label { flex: 1 1 260px; }
+.autoeval-total { font-weight: 700; color: var(--azul); text-align: right; margin: 10px 0 0; font-size: 18px; }
+
+.copiar { margin: 20px 0; }
+.copiar-nota { font-size: 15px; color: var(--tinta-suave); }
+.copiar-msg { margin-left: 10px; font-size: 14.5px; color: var(--ok); }
+
+.pie { font-size: 13.5px; color: var(--tinta-suave); border-top: 1px solid var(--linea); padding-top: 12px; margin-top: 36px; }
+
+/* Mini-navegación inferior */
+.mininav {
+  position: fixed; left: 0; right: 0; bottom: 0; background: var(--azul-osc); color: var(--blanco);
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 16px; z-index: 10;
+}
+.mininav-btn { background: none; border: 1px solid rgba(255,255,255,.35); color: var(--blanco); border-radius: 4px; padding: 7px 12px; font: inherit; font-size: 14.5px; cursor: pointer; }
+.mininav-btn:disabled { opacity: .35; cursor: default; }
+.mininav-pos { font-size: 14px; color: rgba(255,255,255,.8); text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Envío a la profesora */
+.nube { position: fixed; left: 0; right: 0; z-index: 9; background: #eaf6f7; border-top: 1px solid #b9e0e4; font-size: 14px; }
+.nube-in { max-width: 920px; margin: 0 auto; padding: 6px 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+.nube-nombre { color: var(--azul-osc); }
+.nube-estado { flex: 1 1 220px; color: var(--tinta-suave); }
+.nube-estado.error { color: var(--no); font-weight: 600; }
+.nube-estado.sin { color: var(--terracota); font-weight: 600; }
+.nube-btn { background: var(--blanco); border: 1px solid var(--azul); color: var(--azul); border-radius: 4px; padding: 4px 10px; font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; margin-left: 4px; }
+.nube-fondo { position: fixed; inset: 0; background: rgba(15,47,77,.55); z-index: 50; display: flex; align-items: center; justify-content: center; padding: 16px; }
+.nube-dialogo { background: var(--blanco); border-radius: 6px; max-width: 440px; width: 100%; padding: 22px 24px; box-shadow: 0 10px 40px rgba(0,0,0,.25); }
+.nube-dialogo h3 { margin: 0 0 8px; color: var(--azul); }
+.nube-dialogo label { display: block; font-weight: 600; color: var(--azul-osc); margin: 12px 0 4px; font-size: 15px; }
+.nube-dialogo input, .nube-dialogo select { width: 100%; font: inherit; font-size: 16px; padding: 8px 10px; border: 1.5px solid var(--linea); border-radius: 4px; }
+.nube-dialogo .nube-aviso { color: var(--no); font-weight: 600; min-height: 1.2em; margin: 10px 0 0; font-size: 15px; }
+.nube-dialogo .botones { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+
+@media (max-width: 520px) {
+  body { font-size: 16.5px; }
+  .card, .ejercicio { padding: 14px 14px 6px; }
+  .mininav-pos { font-size: 12.5px; }
+}
+
+/* Respuestas (solo versión de la profesora) */
+.sol { background: #eef6ee; border-left: 4px solid var(--ok); border-radius: 4px; padding: 10px 14px; margin: -8px 0 18px; font-size: 15.5px; }
+.sol-titulo { font-weight: 700; color: var(--ok); text-transform: uppercase; letter-spacing: .05em; font-size: 12px; margin: 0 0 2px; }
+.sol p { margin: 0; }
+.escritura-pista { font-style: italic; }
+.prof-banda { background: var(--ok); color: #fff; text-align: center; font-weight: 700; padding: 6px 12px; font-size: 14px; letter-spacing: .04em; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* El cuarto de atrás · 2º de Bachillerato · versión para las alumnas */
+/* Dirección del servicio de la profesora (Apps Script, termina en /exec). Vacía = sin envío: las respuestas se guardan solo en el navegador. */
+var CUARTO_ENDPOINT = 'https://script.google.com/macros/s/AKfycbyH_KyeVZ-QLtKjRyNUG-fyQ1pf7Q00V8Y6Uh_1rXlj4yo5wHKDtfB8vnk2r8rm5QmtZA/exec';
+window.NUBE_ACTIVA = /^https:\/\/script\.google\.com\/macros\/s\/.+\/exec$/.test(CUARTO_ENDPOINT);
+window.MODULO = {
+ "prefix": "cuarto-2b-",
+ "back": {
+  "href": "../",
+  "x": "← Todas las lecturas"
+ },
+ "course": "2º de Bachillerato",
+ "eyebrow": "Lectura obligatoria · PEvAU pregunta 5b · 2º de Bachillerato",
+ "title": "El cuarto de atrás",
+ "subtitle": "Carmen Martín Gaite, 1978. Nueve sesiones para leer la novela como un expediente: reunir pistas, decidir si la visita fue real y responder con seguridad en Selectividad.",
+ "footer": "Los pasajes se citan por capítulo para que sirva cualquier edición; en esta página solo se reproducen frases muy breves con fines didácticos. Estructura de la pregunta 5b y modelo de examen: *Directrices y orientaciones PEvAU Andalucía, Lengua Castellana y Literatura II, 2026-27* (oficial). Preguntas, pistas y simulacros: material del Departamento de Lengua Castellana y Literatura, Colegio Las Chapas (no oficial).",
+ "tabs": [
+  {
+   "label": "1 · Antes de leer",
+   "title": "Sesión 1. Las reglas del juego",
+   "blocks": [
+    {
+     "t": "lead",
+     "x": "«No entiendo nada» es la frase que más se oye con esta novela. Tranquila: **la novela está hecha para desconcertar**. Si conoces sus reglas desde el principio, el desconcierto se convierte en juego."
+    },
+    {
+     "t": "aviso",
+     "title": "Antes de empezar",
+     "x": "Al entrar te identificas con tu **nombre, grupo y un código de 4 cifras** que inventas tú. Usa siempre los mismos: así tus respuestas llegan a tu profesora y las recuperas desde cualquier ordenador. Responde con el libro abierto y con tus palabras: lo que sea de leer, búscalo en el libro; lo que sea de pensar, piénsalo. Si te atascas, pregunta a tu profesora.",
+     "nube": true
+    },
+    {
+     "t": "aviso",
+     "title": "Antes de empezar",
+     "nube": false,
+     "x": "Lo que escribes se guarda **solo en este navegador**. Responde con el libro abierto y con tus palabras; si tu profesora te pide entregar, usa el botón «Copiar todas mis respuestas» de la última sesión."
+    },
+    {
+     "t": "card",
+     "eyebrow": "Cuatro reglas",
+     "title": "Lo que necesitas saber antes de abrir el libro",
+     "body": [
+      {
+       "t": "list",
+       "items": [
+        "**Todo pasa en una sola noche**, en un piso de Madrid, entre las diez de la noche y las cinco de la madrugada.",
+        "**La narradora es la propia autora, Carmen Martín Gaite.** En la novela nunca dice su nombre completo: solo que empieza por C, y una vez se le escapa el apellido. Lo que cuenta de su infancia es su vida real, transformada.",
+        "**Hay dos ritmos.** Cuando conversa con su visitante estamos en el presente. Cuando se le va la cabeza a la infancia o a la juventud, es una **fuga**: hay que estar atenta al salto.",
+        "**Nunca sabrás seguro si la visita fue real.** No es un fallo tuyo: es la regla principal del juego."
+       ],
+       "ordered": true
+      }
+     ],
+     "accent": "terracota"
+    },
+    {
+     "t": "h2",
+     "x": "Tu expediente"
+    },
+    {
+     "t": "p",
+     "x": "Vas a leer la novela como una investigadora. Al final de cada sesión rellenarás un **tablero de pistas** con tres columnas: pruebas de que la visita es real, pruebas de que es un sueño y pistas sobre quién es el misterioso hombre de negro. En la sesión 8 se celebra el juicio."
+    },
+    {
+     "t": "h2",
+     "x": "Plan de lectura"
+    },
+    {
+     "t": "table",
+     "head": [
+      "Sesión",
+      "Lees",
+      "Lo que haces"
+     ],
+     "rows": [
+      [
+       "1",
+       "Dedicatorias y primer párrafo",
+       "Las reglas del juego"
+      ],
+      [
+       "2",
+       "Capítulo 1 · El hombre descalzo",
+       "El dormitorio como mapa"
+      ],
+      [
+       "3",
+       "Capítulo 2 · El sombrero negro",
+       "Puzle de expertas en tres bloques"
+      ],
+      [
+       "4",
+       "Capítulo 3 · Ven pronto a Cúnigan",
+       "Tres generaciones de mujeres y el **modelo oficial de examen**"
+      ],
+      [
+       "5",
+       "Capítulo 4 · El escondite inglés",
+       "¿Quién escribe los folios?"
+      ],
+      [
+       "6",
+       "Capítulo 5 · Una maleta de doble fondo",
+       "Lectura dramatizada de la llamada"
+      ],
+      [
+       "7",
+       "Capítulos 6 y 7 · La isla de Bergai · La cajita dorada",
+       "Recuento final de pruebas"
+      ],
+      [
+       "8",
+       "Repaso de toda la novela",
+       "El juicio: ¿vino o no vino?"
+      ],
+      [
+       "9",
+       "—",
+       "Fragmentos y simulacros de Selectividad"
+      ]
+     ]
+    },
+    {
+     "t": "p",
+     "x": "*Cita los pasajes por capítulo: así te sirve cualquier edición.*"
+    },
+    {
+     "t": "card",
+     "eyebrow": "En grupo · 15 minutos",
+     "title": "Primer contacto: antes de la primera página",
+     "body": [
+      {
+       "t": "p",
+       "x": "Abrid el libro por las dos dedicatorias y por la última línea de la novela, donde aparecen dos fechas."
+      },
+      {
+       "t": "write",
+       "id": "s1-g1",
+       "label": "1. La novela está dedicada a Lewis Carroll, el autor de *Alicia en el país de las maravillas*. ¿Qué esperáis de una novela dedicada a él?",
+       "rows": 3
+      },
+      {
+       "t": "write",
+       "id": "s1-g2",
+       "label": "2. La novela se escribió entre noviembre de 1975 y abril de 1978. ¿Qué pasó en España en noviembre de 1975?",
+       "rows": 2
+      },
+      {
+       "t": "write",
+       "id": "s1-g3",
+       "label": "3. El título habla de un «cuarto de atrás». ¿Qué cosas guarda la gente en el cuarto del fondo de una casa? ¿Y en el «fondo» de la cabeza?",
+       "rows": 2
+      }
+     ],
+     "accent": "turquesa"
+    },
+    {
+     "t": "card",
+     "eyebrow": "Individual · 5 minutos",
+     "title": "Mira cómo empieza",
+     "body": [
+      {
+       "t": "write",
+       "id": "s1-i1",
+       "label": "Lee el primer párrafo del capítulo 1. ¿Por qué crees que la novela empieza con puntos suspensivos?",
+       "rows": 3
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "2 · Cap. 1",
+   "title": "Sesión 2. Capítulo 1 · El hombre descalzo",
+   "blocks": [
+    {
+     "t": "lead",
+     "x": "Es el **preámbulo**: una mujer no puede dormir. No llega nadie todavía, pero todo lo que va a pasar después está ya anunciado en los objetos del dormitorio."
+    },
+    {
+     "t": "aviso",
+     "title": "Objeto del día: el grabado de Lutero",
+     "x": "Un cuadrito colgado frente a la cama: un hombre en una cama con dosel conversa con un diablo sentado sobre libros. Apúntalo: volverá."
+    },
+    {
+     "t": "card",
+     "eyebrow": "Individual · en clase o en casa",
+     "title": "Preguntas de lectura",
+     "body": [
+      {
+       "t": "write",
+       "id": "c1-1",
+       "label": "1. ¿Qué ve la narradora cuando cierra los ojos para dormir, desde que era niña?",
+       "rows": 3
+      },
+      {
+       "t": "write",
+       "id": "c1-2",
+       "label": "2. ¿Qué tres cosas dibuja en la arena? ¿Por qué empiezan todas por la misma letra?",
+       "rows": 3
+      },
+      {
+       "t": "write",
+       "id": "c1-3",
+       "label": "3. Describe el grabado que tiene frente a la cama. ¿Por qué es importante?",
+       "rows": 3
+      },
+      {
+       "t": "write",
+       "id": "c1-4",
+       "label": "4. ¿Qué pasa con la cesta de costura? ¿Qué libro la hace caer?",
+       "rows": 3
+      },
+      {
+       "t": "write",
+       "id": "c1-5",
+       "label": "5. ¿Qué cuenta la carta azul? ¿Quién la firma?",
+       "rows": 3
+      },
+      {
+       "t": "write",
+       "id": "c1-6",
+       "label": "6. ¿Dónde se queda dormida al final del capítulo?",
+       "rows": 3
+      }
+     ]
+    },
+    {
+     "t": "card",
+     "eyebrow": "En grupo · 20 minutos",
+     "title": "El dormitorio como mapa",
+     "body": [
+      {
+       "t": "p",
+       "x": "Dibujad en un folio el dormitorio con todos los objetos que aparecen: cama, espejo, estantería, grabado, radiador, cesta, libros, reloj."
+      },
+      {
+       "t": "write",
+       "id": "c1-g1",
+       "label": "¿Qué dice ese desorden de cómo está la cabeza de la narradora?",
+       "rows": 3
+      },
+      {
+       "t": "write",
+       "id": "c1-g2",
+       "label": "Al final aparece «la niña provinciana» que fue. ¿Qué soñaba aquella niña y qué ve ahora?",
+       "rows": 4
+      }
+     ],
+     "accent": "turquesa"
+    },
+    {
+     "t": "card",
+     "eyebrow": "Individual · 5 minutos · al final de la sesión",
+     "title": "Tu expediente: tablero de pistas",
+     "body": [
+      {
+       "t": "p",
+       "x": "Apunta solo lo que hayas leído en **este** capítulo. En la última sesión lo necesitarás para el juicio."
+      },
+      {
+       "t": "write",
+       "id": "tb1-real",
+       "label": "Pruebas de que la visita **es real**",
+       "rows": 3,
+       "hint": "Pista: objetos que se pueden tocar, testigos, huellas."
+      },
+      {
+       "t": "write",
+       "id": "tb1-sueno",
+       "label": "Pruebas de que **es un sueño** o una invención",
+       "rows": 3,
+       "hint": "Pista: dónde se duerme, dónde se despierta, qué no recuerda."
+      },
+      {
+       "t": "write",
+       "id": "tb1-hombre",
+       "label": "Pistas sobre **quién es el hombre de negro**",
+       "rows": 3,
+       "hint": "Pista: qué sabe de ella, cómo es, a quién se parece."
+      }
+     ],
+     "accent": "oro"
+    }
+   ]
+  },
+  {
+   "label": "3 · Cap. 2",
+   "title": "Sesión 3. Capítulo 2 · El sombrero negro",
+   "blocks": [
+    {
+     "t": "lead",
+     "x": "Suena el teléfono a medianoche y llega el visitante. Es un capítulo largo: lo vais a leer **en puzle**. Cada miembro del grupo es experta en un bloque y luego se lo explica a las demás."
+    },
+    {
+     "t": "aviso",
+     "title": "Objeto del día: el sombrero negro",
+     "x": "El visitante lo deja sobre unos folios, como pisapapeles. Vigila ese montón de folios durante toda la novela."
+    },
+    {
+     "t": "card",
+     "eyebrow": "En grupo · 5 minutos",
+     "title": "Cómo funciona el puzle",
+     "body": [
+      {
+       "t": "list",
+       "items": [
+        "Repartid los tres bloques. Si sois cuatro, dos personas comparten uno.",
+        "Cada una lee su bloque y responde a sus preguntas (20 minutos).",
+        "Cada experta explica su bloque al grupo en 3 minutos, sin leer.",
+        "Entre todas, respondéis la pregunta final."
+       ],
+       "ordered": true
+      }
+     ]
+    },
+    {
+     "t": "card",
+     "eyebrow": "Bloque A",
+     "title": "Desde el teléfono hasta el sofá",
+     "body": [
+      {
+       "t": "write",
+       "id": "c2-a1",
+       "label": "A1. ¿Qué hora es y por qué viene el visitante?",
+       "rows": 3
+      },
+      {
+       "t": "write",
+       "id": "c2-a2",
+       "label": "A2. ¿Dónde se despierta? ¿Qué detalle no encaja con el final del capítulo 1?",
+       "rows": 3
+      },
+      {
+       "t": "write",
+       "id": "c2-a3",
+       "label": "A3. Describe el encuentro con la cucaracha.",
+       "rows": 3
+      },
+      {
+       "t": "write",
+       "id": "c2-a4",
+       "label": "A4. ¿Qué lee en la máquina de escribir? ¿Qué le extraña?",
+       "rows": 3
+      }
+     ]
+    },
+    {
+     "t": "card",
+     "eyebrow": "Bloque B",
+     "title": "Coimbra, las cartas quemadas y El balneario",
+     "body": [
+      {
+       "t": "write",
+       "id": "c2-b1",
+       "label": "B1. ¿Adónde viajó sola por primera vez y qué tuvo que arreglar antes?",
+       "rows": 3
+      },
+      {
+       "t": "write",
+       "id": "c2-b2",
+       "label": "B2. ¿Por qué quemó cartas, diarios y poemas?",
+       "rows": 3
+      },
+      {
+       "t": "write",
+       "id": "c2-b3",
+       "label": "B3. ¿Qué le pasó en el balneario de Cabreiroá en el verano del 44?",
+       "rows": 3
+      },
+      {
+       "t": "write",
+       "id": "c2-b4",
+       "label": "B4. ¿Qué le critica el hombre de negro a *El balneario*?",
+       "rows": 3
+      }
+     ],
+     "accent": "turquesa"
+    },
+    {
+     "t": "card",
+     "eyebrow": "Bloque C",
+     "title": "La guerra en Salamanca",
+     "body": [
+      {
+       "t": "write",
+       "id": "c2-c1",
+       "label": "C1. ¿Qué es el «castillo de papeles» que imagina?",
+       "rows": 3
+      },
+      {
+       "t": "write",
+       "id": "c2-c2",
+       "label": "C2. ¿Cómo era su amiga del instituto?",
+       "rows": 3
+      },
+      {
+       "t": "write",
+       "id": "c2-c3",
+       "label": "C3. ¿Cómo vivía la niña los bombardeos?",
+       "rows": 3
+      },
+      {
+       "t": "write",
+       "id": "c2-c4",
+       "label": "C4. ¿Qué pensaba de niña de Carmencita Franco?",
+       "rows": 3
+      }
+     ],
+     "accent": "terracota"
+    },
+    {
+     "t": "card",
+     "eyebrow": "En grupo · puesta en común",
+     "title": "Pregunta para todo el grupo",
+     "body": [
+      {
+       "t": "write",
+       "id": "c2-g1",
+       "label": "El visitante dice que ella usa la literatura como refugio. ¿Qué le propone él a cambio?",
+       "rows": 4
+      }
+     ],
+     "accent": "oro"
+    },
+    {
+     "t": "card",
+     "eyebrow": "Individual · 5 minutos · al final de la sesión",
+     "title": "Tu expediente: tablero de pistas",
+     "body": [
+      {
+       "t": "p",
+       "x": "Apunta solo lo que hayas leído en **este** capítulo. En la última sesión lo necesitarás para el juicio."
+      },
+      {
+       "t": "write",
+       "id": "tb2-real",
+       "label": "Pruebas de que la visita **es real**",
+       "rows": 3,
+       "hint": "Pista: objetos que se pueden tocar, testigos, huellas."
+      },
+      {
+       "t": "write",
+       "id": "tb2-sueno",
+       "label": "Pruebas de que **es un sueño** o una invención",
+       "rows": 3,
+       "hint": "Pista: dónde se duerme, dónde se despierta, qué no recuerda."
+      },
+      {
+       "t": "write",
+       "id": "tb2-hombre",
+       "label": "Pistas sobre **quién es el hombre de negro**",
+       "rows": 3,
+       "hint": "Pista: qué sabe de ella, cómo es, a quién se parece."
+      }
+     ],
+     "accent": "oro"
+    }
+   ]
+  },
+  {
+   "label": "4 · Cap. 3",
+   "title": "Sesión 4. Capítulo 3 · Ven pronto a Cúnigan",
+   "blocks": [
+    {
+     "t": "lead",
+     "x": "La narradora va sola a la cocina a buscar un termo de té. Ningún visitante: solo un espejo, un aparador y muchas mujeres de su familia. **De este capítulo salió el fragmento del modelo oficial de examen.**"
+    },
+    {
+     "t": "aviso",
+     "title": "Objeto del día: el espejo y el aparador",
+     "x": "El espejo le devuelve a la chica que fue. El aparador ha viajado con la familia de casa en casa. Entre los dos, se abre el cuarto de atrás."
+    },
+    {
+     "t": "card",
+     "eyebrow": "Individual · en clase o en casa",
+     "title": "Preguntas de lectura",
+     "body": [
+      {
+       "t": "write",
+       "id": "c3-1",
+       "label": "1. ¿Para qué va a la cocina? ¿Qué hace nada más entrar?",
+       "rows": 3
+      },
+      {
+       "t": "write",
+       "id": "c3-2",
+       "label": "2. ¿Qué libro tiene en la cabeza desde hace dos años? ¿Dónde están sus notas?",
+       "rows": 3
+      },
+      {
+       "t": "write",
+       "id": "c3-3",
+       "label": "3. ¿Quién aparece en el espejo y qué le reprocha?",
+       "rows": 3
+      },
+      {
+       "t": "write",
+       "id": "c3-4",
+       "label": "4. ¿Qué es Cúnigan?",
+       "rows": 3
+      },
+      {
+       "t": "write",
+       "id": "c3-5",
+       "label": "5. ¿Qué se hacía en los viajes a Madrid con los padres?",
+       "rows": 3
+      },
+      {
+       "t": "write",
+       "id": "c3-6",
+       "label": "6. Cuenta la historia del aparador.",
+       "rows": 3
+      },
+      {
+       "t": "write",
+       "id": "c3-7",
+       "label": "7. ¿Qué modelo de mujer enseñaba la Sección Femenina?",
+       "rows": 3
+      }
+     ]
+    },
+    {
+     "t": "card",
+     "eyebrow": "En grupo · 15 minutos",
+     "title": "Tres generaciones de mujeres",
+     "body": [
+      {
+       "t": "p",
+       "x": "Completad la comparación con datos del capítulo. En el capítulo 7 añadiréis una cuarta generación."
+      },
+      {
+       "t": "write",
+       "id": "c3-g1",
+       "label": "La abuela",
+       "rows": 2
+      },
+      {
+       "t": "write",
+       "id": "c3-g2",
+       "label": "La madre",
+       "rows": 3
+      },
+      {
+       "t": "write",
+       "id": "c3-g3",
+       "label": "La narradora",
+       "rows": 3
+      }
+     ],
+     "accent": "turquesa"
+    },
+    {
+     "t": "card",
+     "eyebrow": "Modelo oficial de examen · PEvAU 2026-27",
+     "title": "Tu primer simulacro",
+     "body": [
+      {
+       "t": "badge",
+       "kind": "oficial",
+       "x": "Oficial · Orientaciones PEvAU 2026-27"
+      },
+      {
+       "t": "p",
+       "x": "**Fragmento:** capítulo 3, desde «No te apures, mujer, que en lo fundamental no he cambiado» hasta «a ti te encantaría». Búscalo en tu libro y léelo dos veces.",
+       "cls": "item-cita"
+      },
+      {
+       "t": "p",
+       "x": "El fragmento completo está en el modelo de examen de las orientaciones oficiales. Responde en 60-90 palabras."
+      },
+      {
+       "t": "write",
+       "id": "c3-pe1",
+       "label": "1. Comente en qué parte de *El cuarto de atrás* se localiza el fragmento y explique qué es Cúnigan.",
+       "rows": 5,
+       "counter": true,
+       "min": 60,
+       "max": 90
+      },
+      {
+       "t": "write",
+       "id": "c3-pe2",
+       "label": "2. Reconozca a quién se refiere Carmen cuando menciona que tiene una visita y describa brevemente la funcionalidad y representatividad de dicho personaje en la obra.",
+       "rows": 5,
+       "counter": true,
+       "min": 60,
+       "max": 90
+      },
+      {
+       "t": "write",
+       "id": "c3-pe3",
+       "label": "3. Identifique con quién habla la autora en este fragmento y explique qué finalidad tiene esa técnica narrativa en la obra.",
+       "rows": 5,
+       "counter": true,
+       "min": 60,
+       "max": 90
+      },
+      {
+       "t": "selfscore",
+       "id": "c3pe",
+       "title": "Autocorrección del modelo oficial",
+       "max": 1.5,
+       "groups": [
+        {
+         "label": "Cuestión 1 (máx. 0,5)",
+         "max": 0.5
+        },
+        {
+         "label": "Cuestión 2 (máx. 0,5)",
+         "max": 0.5
+        },
+        {
+         "label": "Cuestión 3 (máx. 0,5)",
+         "max": 0.5
+        }
+       ]
+      }
+     ],
+     "accent": "terracota"
+    },
+    {
+     "t": "card",
+     "eyebrow": "Individual · 5 minutos · al final de la sesión",
+     "title": "Tu expediente: tablero de pistas",
+     "body": [
+      {
+       "t": "p",
+       "x": "Apunta solo lo que hayas leído en **este** capítulo. En la última sesión lo necesitarás para el juicio."
+      },
+      {
+       "t": "write",
+       "id": "tb3-real",
+       "label": "Pruebas de que la visita **es real**",
+       "rows": 3,
+       "hint": "Pista: objetos que se pueden tocar, testigos, huellas."
+      },
+      {
+       "t": "write",
+       "id": "tb3-sueno",
+       "label": "Pruebas de que **es un sueño** o una invención",
+       "rows": 3,
+       "hint": "Pista: dónde se duerme, dónde se despierta, qué no recuerda."
+      },
+      {
+       "t": "write",
+       "id": "tb3-hombre",
+       "label": "Pistas sobre **quién es el hombre de negro**",
+       "rows": 3,
+       "hint": "Pista: qué sabe de ella, cómo es, a quién se parece."
+      }
+     ],
+     "accent": "oro"
+    }
+   ]
+  },
+  {
+   "label": "5 · Cap. 4",
+   "title": "Sesión 5. Capítulo 4 · El escondite inglés",
+   "blocks": [
+    {
+     "t": "lead",
+     "x": "Al volver con el té, las cosas no están donde estaban. El visitante le ofrece unas píldoras «para la memoria» y la narradora se fuga más que nunca: a Burgos, al río Tormes, al bar del entierro de Franco."
+    },
+    {
+     "t": "aviso",
+     "title": "Objeto del día: la cajita dorada",
+     "x": "Dentro hay píldoras minúsculas de colores. Él dice que avivan la memoria «pero también la desordenan». Al final del capítulo se la regala."
+    },
+    {
+     "t": "card",
+     "eyebrow": "Individual · en clase o en casa",
+     "title": "Preguntas de lectura",
+     "body": [
+      {
+       "t": "write",
+       "id": "c4-1",
+       "label": "1. ¿Qué ha cambiado en el cuarto de estar cuando vuelve con el té?",
+       "rows": 3
+      },
+      {
+       "t": "write",
+       "id": "c4-2",
+       "label": "2. ¿Qué le pregunta él nada más llegar ella? ¿Qué responde al final?",
+       "rows": 3
+      },
+      {
+       "t": "write",
+       "id": "c4-3",
+       "label": "3. ¿Qué tienen de especial las píldoras de la cajita dorada?",
+       "rows": 3
+      },
+      {
+       "t": "write",
+       "id": "c4-4",
+       "label": "4. Explica el juego del escondite inglés. ¿Por qué lo compara con el tiempo?",
+       "rows": 3
+      },
+      {
+       "t": "write",
+       "id": "c4-5",
+       "label": "5. ¿Qué pasó en Burgos?",
+       "rows": 3
+      },
+      {
+       "t": "write",
+       "id": "c4-6",
+       "label": "6. Él le dice que es «una fugada nata». ¿Qué significaba fugarse en la posguerra?",
+       "rows": 3
+      },
+      {
+       "t": "write",
+       "id": "c4-7",
+       "label": "7. ¿Cómo vivió el entierro de Franco?",
+       "rows": 3
+      },
+      {
+       "t": "write",
+       "id": "c4-8",
+       "label": "8. ¿Qué consejo le da él sobre su libro?",
+       "rows": 3
+      }
+     ]
+    },
+    {
+     "t": "card",
+     "eyebrow": "En grupo · 15 minutos",
+     "title": "Debate exprés: ¿quién escribe los folios?",
+     "body": [
+      {
+       "t": "p",
+       "x": "Apuntad todas las veces que aparece el montón de folios hasta ahora y en qué estado está."
+      },
+      {
+       "t": "write",
+       "id": "c4-g1",
+       "label": "¿Quién escribe los folios? Proponed al menos dos hipótesis con una prueba cada una.",
+       "rows": 5
+      }
+     ],
+     "accent": "turquesa"
+    },
+    {
+     "t": "card",
+     "eyebrow": "Individual · 5 minutos · al final de la sesión",
+     "title": "Tu expediente: tablero de pistas",
+     "body": [
+      {
+       "t": "p",
+       "x": "Apunta solo lo que hayas leído en **este** capítulo. En la última sesión lo necesitarás para el juicio."
+      },
+      {
+       "t": "write",
+       "id": "tb4-real",
+       "label": "Pruebas de que la visita **es real**",
+       "rows": 3,
+       "hint": "Pista: objetos que se pueden tocar, testigos, huellas."
+      },
+      {
+       "t": "write",
+       "id": "tb4-sueno",
+       "label": "Pruebas de que **es un sueño** o una invención",
+       "rows": 3,
+       "hint": "Pista: dónde se duerme, dónde se despierta, qué no recuerda."
+      },
+      {
+       "t": "write",
+       "id": "tb4-hombre",
+       "label": "Pistas sobre **quién es el hombre de negro**",
+       "rows": 3,
+       "hint": "Pista: qué sabe de ella, cómo es, a quién se parece."
+      }
+     ],
+     "accent": "oro"
+    }
+   ]
+  },
+  {
+   "label": "6 · Cap. 5",
+   "title": "Sesión 6. Capítulo 5 · Una maleta de doble fondo",
+   "blocks": [
+    {
+     "t": "lead",
+     "x": "Vuelve a sonar el teléfono. Al otro lado, una mujer desesperada busca a Alejandro. Es el capítulo más divertido de leer en voz alta: **lo vais a representar**."
+    },
+    {
+     "t": "aviso",
+     "title": "Objeto del día: la maleta de doble fondo",
+     "x": "Una maleta con un compartimento secreto donde alguien esconde cartas de amor. Como la novela: siempre hay una historia debajo de otra."
+    },
+    {
+     "t": "card",
+     "eyebrow": "En parejas · 25 minutos",
+     "title": "Lectura dramatizada",
+     "body": [
+      {
+       "t": "p",
+       "x": "Una de vosotras es Carola; la otra, la narradora. Leed en voz alta la conversación desde «Perdone, ¿está ahí Alejandro?» hasta «Me gustaría que fuera usted la de las cartas». Saltad los párrafos largos de recuerdos: solo diálogo."
+      },
+      {
+       "t": "p",
+       "x": "Carola habla rápido y mezcla todo; la narradora habla poco y piensa mucho. Exagerad la diferencia."
+      }
+     ],
+     "accent": "turquesa"
+    },
+    {
+     "t": "card",
+     "eyebrow": "Individual · después de la lectura",
+     "title": "Preguntas de lectura",
+     "body": [
+      {
+       "t": "write",
+       "id": "c5-1",
+       "label": "1. ¿Quién llama, desde dónde y a quién busca?",
+       "rows": 3
+      },
+      {
+       "t": "write",
+       "id": "c5-2",
+       "label": "2. ¿Por qué sonríe la narradora al oír el nombre de Alejandro?",
+       "rows": 3
+      },
+      {
+       "t": "write",
+       "id": "c5-3",
+       "label": "3. ¿Qué ha encontrado Carola y dónde?",
+       "rows": 3
+      },
+      {
+       "t": "write",
+       "id": "c5-4",
+       "label": "4. ¿Cómo describe Carola a Alejandro?",
+       "rows": 3
+      },
+      {
+       "t": "write",
+       "id": "c5-5",
+       "label": "5. ¿Coinciden las fechas? ¿Qué cita de Todorov aparece justo entonces?",
+       "rows": 3
+      },
+      {
+       "t": "write",
+       "id": "c5-6",
+       "label": "6. ¿En qué momento sabemos con certeza cómo se apellida la narradora?",
+       "rows": 3
+      },
+      {
+       "t": "write",
+       "id": "c5-7",
+       "label": "7. ¿Cómo termina la llamada?",
+       "rows": 3
+      },
+      {
+       "t": "write",
+       "id": "c5-8",
+       "label": "8. Carola y la narradora son opuestas. ¿En qué?",
+       "rows": 4
+      }
+     ]
+    },
+    {
+     "t": "card",
+     "eyebrow": "En grupo · 10 minutos",
+     "title": "Novela rosa frente a copla",
+     "body": [
+      {
+       "t": "p",
+       "x": "En este capítulo la narradora compara dos modelos de amor de su juventud."
+      },
+      {
+       "t": "write",
+       "id": "c5-g1",
+       "label": "¿Qué enseñaban los boleros y la novela rosa? ¿Y las coplas de Conchita Piquer?",
+       "rows": 5
+      }
+     ],
+     "accent": "oro"
+    },
+    {
+     "t": "card",
+     "eyebrow": "Individual · 5 minutos · al final de la sesión",
+     "title": "Tu expediente: tablero de pistas",
+     "body": [
+      {
+       "t": "p",
+       "x": "Apunta solo lo que hayas leído en **este** capítulo. En la última sesión lo necesitarás para el juicio."
+      },
+      {
+       "t": "write",
+       "id": "tb5-real",
+       "label": "Pruebas de que la visita **es real**",
+       "rows": 3,
+       "hint": "Pista: objetos que se pueden tocar, testigos, huellas."
+      },
+      {
+       "t": "write",
+       "id": "tb5-sueno",
+       "label": "Pruebas de que **es un sueño** o una invención",
+       "rows": 3,
+       "hint": "Pista: dónde se duerme, dónde se despierta, qué no recuerda."
+      },
+      {
+       "t": "write",
+       "id": "tb5-hombre",
+       "label": "Pistas sobre **quién es el hombre de negro**",
+       "rows": 3,
+       "hint": "Pista: qué sabe de ella, cómo es, a quién se parece."
+      }
+     ],
+     "accent": "oro"
+    }
+   ]
+  },
+  {
+   "label": "7 · Caps. 6-7",
+   "title": "Sesión 7. Capítulos 6 y 7 · La isla de Bergai · La cajita dorada",
+   "blocks": [
+    {
+     "t": "lead",
+     "x": "El capítulo 6 es la última conversación: la narradora sale a escena como una actriz. El capítulo 7 es el epílogo: amanece, llega la hija y hay que hacer recuento de pruebas."
+    },
+    {
+     "t": "aviso",
+     "title": "Objeto del día: la cortina roja",
+     "x": "Separa el dormitorio del cuarto de estar. En el capítulo 6 es un telón: detrás están los bastidores; delante, el escenario."
+    },
+    {
+     "t": "card",
+     "eyebrow": "Individual · capítulo 6",
+     "title": "La isla de Bergai",
+     "body": [
+      {
+       "t": "write",
+       "id": "c6-1",
+       "label": "1. ¿Por qué parece el cuarto de estar un teatro?",
+       "rows": 3
+      },
+      {
+       "t": "write",
+       "id": "c6-2",
+       "label": "2. ¿Qué encuentra en el cajón?",
+       "rows": 3
+      },
+      {
+       "t": "write",
+       "id": "c6-3",
+       "label": "3. ¿Cómo se convirtió el cuarto de atrás en despensa?",
+       "rows": 3
+      },
+      {
+       "t": "write",
+       "id": "c6-4",
+       "label": "4. ¿Cómo nació la isla de Bergai?",
+       "rows": 3
+      },
+      {
+       "t": "write",
+       "id": "c6-5",
+       "label": "5. ¿Qué cree adivinar el hombre de negro sobre ella?",
+       "rows": 3
+      },
+      {
+       "t": "write",
+       "id": "c6-6",
+       "label": "6. ¿Por qué no le gusta el título «Usos amorosos de la posguerra»?",
+       "rows": 3
+      },
+      {
+       "t": "write",
+       "id": "c6-7",
+       "label": "7. ¿Cómo termina el capítulo?",
+       "rows": 3
+      }
+     ]
+    },
+    {
+     "t": "aviso",
+     "title": "Objeto del día: la cajita dorada (otra vez)",
+     "x": "Al final del capítulo 7, la narradora la encuentra donde menos lo espera."
+    },
+    {
+     "t": "card",
+     "eyebrow": "Individual · capítulo 7",
+     "title": "La cajita dorada",
+     "body": [
+      {
+       "t": "write",
+       "id": "c7-1",
+       "label": "8. ¿Dónde se despierta y quién la despierta?",
+       "rows": 3
+      },
+      {
+       "t": "write",
+       "id": "c7-2",
+       "label": "9. ¿Qué nota la hija en el cuarto de estar?",
+       "rows": 3
+      },
+      {
+       "t": "write",
+       "id": "c7-3",
+       "label": "10. ¿Qué hay en la cama al final? ¿Cómo empieza el primer folio?",
+       "rows": 3
+      },
+      {
+       "t": "write",
+       "id": "c7-4",
+       "label": "11. La cucaracha vuelve. ¿Qué ha cambiado?",
+       "rows": 3
+      },
+      {
+       "t": "write",
+       "id": "c7-5",
+       "label": "12. Al dormirse, toca algo bajo la almohada. ¿Qué es y qué significa?",
+       "rows": 3
+      }
+     ],
+     "accent": "turquesa"
+    },
+    {
+     "t": "card",
+     "eyebrow": "En grupo · 10 minutos",
+     "title": "La cuarta generación",
+     "body": [
+      {
+       "t": "write",
+       "id": "c7-g1",
+       "label": "Añadid la hija a vuestra tabla de mujeres de la sesión 4. ¿En qué es distinta?",
+       "rows": 3
+      }
+     ],
+     "accent": "oro"
+    },
+    {
+     "t": "card",
+     "eyebrow": "Individual · 5 minutos · al final de la sesión",
+     "title": "Tu expediente: tablero de pistas",
+     "body": [
+      {
+       "t": "p",
+       "x": "Apunta solo lo que hayas leído en **este** capítulo. En la última sesión lo necesitarás para el juicio."
+      },
+      {
+       "t": "write",
+       "id": "tb7-real",
+       "label": "Pruebas de que la visita **es real**",
+       "rows": 3,
+       "hint": "Pista: objetos que se pueden tocar, testigos, huellas."
+      },
+      {
+       "t": "write",
+       "id": "tb7-sueno",
+       "label": "Pruebas de que **es un sueño** o una invención",
+       "rows": 3,
+       "hint": "Pista: dónde se duerme, dónde se despierta, qué no recuerda."
+      },
+      {
+       "t": "write",
+       "id": "tb7-hombre",
+       "label": "Pistas sobre **quién es el hombre de negro**",
+       "rows": 3,
+       "hint": "Pista: qué sabe de ella, cómo es, a quién se parece."
+      }
+     ],
+     "accent": "oro"
+    }
+   ]
+  },
+  {
+   "label": "8 · El juicio",
+   "title": "Sesión 8. Expediente cerrado: el juicio",
+   "blocks": [
+    {
+     "t": "lead",
+     "x": "Habéis reunido pruebas durante siete sesiones. Hoy se decide: **¿vino o no vino el hombre de negro?**"
+    },
+    {
+     "t": "card",
+     "eyebrow": "En grupo · 30 minutos",
+     "title": "El juicio",
+     "body": [
+      {
+       "t": "list",
+       "items": [
+        "La clase se divide en dos: **la defensa de la visita** y **la defensa del sueño**. Dos o tres alumnas forman el jurado.",
+        "Cada equipo prepara **cinco pruebas** con su capítulo, sacadas de los tableros de pistas (10 minutos).",
+        "Cada equipo expone sus pruebas (4 minutos) y responde a las del contrario (2 minutos).",
+        "El jurado delibera y explica su veredicto. No vale decir «porque sí»: hay que citar capítulos."
+       ],
+       "ordered": true
+      }
+     ],
+     "accent": "terracota"
+    },
+    {
+     "t": "card",
+     "eyebrow": "Individual · 15 minutos",
+     "title": "Tu veredicto",
+     "body": [
+      {
+       "t": "write",
+       "id": "j-veredicto",
+       "label": "¿Vino o no vino? Escribe tu veredicto con tres pruebas de capítulos distintos.",
+       "rows": 6,
+       "counter": true,
+       "min": 80,
+       "max": 120
+      }
+     ]
+    },
+    {
+     "t": "card",
+     "eyebrow": "Individual",
+     "title": "El hombre de negro: tres lecturas",
+     "body": [
+      {
+       "t": "write",
+       "id": "j-h1",
+       "label": "Escribe tres interpretaciones del hombre de negro con una prueba del texto para cada una.",
+       "rows": 5
+      }
+     ],
+     "accent": "turquesa"
+    },
+    {
+     "t": "card",
+     "eyebrow": "Individual",
+     "title": "Personajes en una línea",
+     "body": [
+      {
+       "t": "write",
+       "id": "j-p1",
+       "label": "La amiga del instituto",
+       "rows": 2
+      },
+      {
+       "t": "write",
+       "id": "j-p2",
+       "label": "El padre",
+       "rows": 2
+      },
+      {
+       "t": "write",
+       "id": "j-p3",
+       "label": "La madre",
+       "rows": 2
+      },
+      {
+       "t": "write",
+       "id": "j-p4",
+       "label": "Carola",
+       "rows": 2
+      },
+      {
+       "t": "write",
+       "id": "j-p5",
+       "label": "La hija",
+       "rows": 2
+      }
+     ]
+    },
+    {
+     "t": "card",
+     "eyebrow": "Individual",
+     "title": "Símbolos: objeto, capítulo y sentido",
+     "body": [
+      {
+       "t": "write",
+       "id": "j-s1",
+       "label": "El espejo",
+       "rows": 2
+      },
+      {
+       "t": "write",
+       "id": "j-s2",
+       "label": "La cucaracha",
+       "rows": 2
+      },
+      {
+       "t": "write",
+       "id": "j-s3",
+       "label": "El escondite inglés",
+       "rows": 2
+      },
+      {
+       "t": "write",
+       "id": "j-s4",
+       "label": "Las piedrecitas blancas",
+       "rows": 2
+      },
+      {
+       "t": "write",
+       "id": "j-s5",
+       "label": "Los folios bajo el sombrero",
+       "rows": 2
+      }
+     ],
+     "accent": "oro"
+    },
+    {
+     "t": "card",
+     "eyebrow": "Individual",
+     "title": "Un tema, dos escenas",
+     "body": [
+      {
+       "t": "write",
+       "id": "j-t1",
+       "label": "Elige un tema (la literatura como refugio, la mujer en la posguerra, el franquismo como bloque de tiempo, la infancia perdida, la búsqueda del interlocutor) y explícalo con dos escenas de capítulos distintos.",
+       "rows": 6
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "9 · Selectividad",
+   "title": "Sesión 9. Fragmentos y simulacros de la pregunta 5b",
+   "blocks": [
+    {
+     "t": "lead",
+     "x": "En el examen el fragmento llega sin pistas. Para cada cita, di **capítulo**, **quién habla**, **a quién** y **qué acaba de pasar**."
+    },
+    {
+     "t": "aviso",
+     "x": "Primero de memoria. Después compruébalo en el libro y corrige en otro color en tu cuaderno: así sabrás qué capítulos releer."
+    },
+    {
+     "t": "card",
+     "eyebrow": "Individual",
+     "title": "¿De dónde es?",
+     "body": [
+      {
+       "t": "write",
+       "id": "f1",
+       "label": "1. «Pretender al mismo tiempo entender y soñar: ahí está la condena de mis noches.»",
+       "rows": 2
+      },
+      {
+       "t": "write",
+       "id": "f2",
+       "label": "2. «Las cucarachas son inofensivas.» (Cuidado: aparece dos veces.)",
+       "rows": 2
+      },
+      {
+       "t": "write",
+       "id": "f3",
+       "label": "3. «Hay que elegir entre perderse y defenderse.»",
+       "rows": 2
+      },
+      {
+       "t": "write",
+       "id": "f4",
+       "label": "4. «Anda que también tú limpiando, vivir para ver.»",
+       "rows": 2
+      },
+      {
+       "t": "write",
+       "id": "f5",
+       "label": "5. «Bueno, sí, la avivan, pero también la desordenan, algo muy agradable.»",
+       "rows": 2
+      },
+      {
+       "t": "write",
+       "id": "f6",
+       "label": "6. «Me gustan mucho sus fugas»",
+       "rows": 2
+      },
+      {
+       "t": "write",
+       "id": "f7",
+       "label": "7. «Martín Gaite, repita lo último.»",
+       "rows": 2
+      },
+      {
+       "t": "write",
+       "id": "f8",
+       "label": "8. «¡Qué sabrá usted lo que es una pasión!»",
+       "rows": 2
+      },
+      {
+       "t": "write",
+       "id": "f9",
+       "label": "9. «cuando todo se pone en contra de uno, lo mejor es inventar»",
+       "rows": 2
+      },
+      {
+       "t": "write",
+       "id": "f10",
+       "label": "10. «Porque he visto ahí fuera una bandeja con dos vasos.»",
+       "rows": 2
+      }
+     ]
+    },
+    {
+     "t": "card",
+     "eyebrow": "Individual",
+     "title": "Localización inversa: sitúa la escena",
+     "body": [
+      {
+       "t": "write",
+       "id": "li1",
+       "label": "a) Dos primas se escapan de noche de un hotel.",
+       "rows": 2
+      },
+      {
+       "t": "write",
+       "id": "li2",
+       "label": "b) Una niña corre al refugio de la mano del hijo de un comandante.",
+       "rows": 2
+      },
+      {
+       "t": "write",
+       "id": "li3",
+       "label": "c) El viento abre la puerta de la terraza y los folios salen volando.",
+       "rows": 2
+      },
+      {
+       "t": "write",
+       "id": "li4",
+       "label": "d) Un costurero cae al suelo y aparece una carta azul.",
+       "rows": 2
+      },
+      {
+       "t": "write",
+       "id": "li5",
+       "label": "e) Una mujer ha entrado en un cuchitril por el tragaluz.",
+       "rows": 2
+      }
+     ],
+     "accent": "turquesa"
+    },
+    {
+     "t": "h2",
+     "x": "La pregunta 5b"
+    },
+    {
+     "t": "badge",
+     "kind": "oficial",
+     "x": "Oficial · Orientaciones PEvAU 2026-27"
+    },
+    {
+     "t": "table",
+     "head": [
+      "Qué se pide",
+      "Puntos"
+     ],
+     "rows": [
+      [
+       "Tres cuestiones guiadas sobre un fragmento de la lectura: aspectos temáticos, formales y contextuales",
+       "1,5 (0,5 cada una)"
+      ],
+      [
+       "Calificación",
+       "En tramos de 0,25"
+      ],
+      [
+       "Expresión, ortografía y presentación",
+       "Hasta 2 puntos de descuento en todo el examen"
+      ]
+     ]
+    },
+    {
+     "t": "card",
+     "eyebrow": "Método",
+     "title": "Cómo es una respuesta de 0,5",
+     "body": [
+      {
+       "t": "list",
+       "items": [
+        "**Sitúa**: capítulo, momento de la noche, habitación y con quién habla.",
+        "**Explica** con un dato concreto: un objeto, un personaje, una frase breve.",
+        "**Relaciona** con el sentido global: la ambigüedad, la memoria, la escritura, la posguerra."
+       ],
+       "ordered": true
+      },
+      {
+       "t": "p",
+       "x": "Entre **60 y 90 palabras** por cuestión. Sin biografía de la autora si no te la piden."
+      }
+     ],
+     "accent": "terracota"
+    },
+    {
+     "t": "card",
+     "eyebrow": "Lo que resta",
+     "title": "Errores frecuentes",
+     "body": [
+      {
+       "t": "list",
+       "items": [
+        "Contar el argumento en lugar de responder a la cuestión.",
+        "Confundir con quién habla: el hombre de negro, Carola, la hija… o su yo del espejo.",
+        "Decir que «todo era un sueño» como si fuera seguro: la novela no lo resuelve.",
+        "Confundir los cuartos de atrás (Salamanca, Cáceres, el desván del cerebro).",
+        "Situar un recuerdo en el presente: ¿conversa o se ha fugado?"
+       ],
+       "ordered": false
+      }
+     ]
+    },
+    {
+     "t": "badge",
+     "kind": "dep",
+     "x": "Simulacros del departamento · no oficial"
+    },
+    {
+     "t": "aviso",
+     "x": "Los fragmentos no se reproducen aquí: búscalos en tu libro con las primeras y las últimas palabras. Tu profesora publicará las respuestas modelo cuando hayáis entregado los simulacros."
+    },
+    {
+     "t": "h2",
+     "x": "Simulacro A"
+    },
+    {
+     "t": "p",
+     "x": "**Fragmento:** capítulo 4, desde «¿Y por qué ha comparado el paso del tiempo con el juego del escondite inglés?» hasta «entender lo que estaba antes y lo que estaba después». Búscalo en tu libro y léelo dos veces.",
+     "cls": "item-cita"
+    },
+    {
+     "t": "write",
+     "id": "sa-1",
+     "label": "1. Sitúe el fragmento y explique qué acaba de recordar la narradora.",
+     "rows": 5,
+     "counter": true,
+     "min": 60,
+     "max": 90
+    },
+    {
+     "t": "write",
+     "id": "sa-2",
+     "label": "2. Explique el sentido del juego del escondite inglés en la novela.",
+     "rows": 5,
+     "counter": true,
+     "min": 60,
+     "max": 90
+    },
+    {
+     "t": "write",
+     "id": "sa-3",
+     "label": "3. Relacione el fragmento con el tratamiento del tiempo en la obra.",
+     "rows": 5,
+     "counter": true,
+     "min": 60,
+     "max": 90
+    },
+    {
+     "t": "selfscore",
+     "id": "sa",
+     "title": "Autocorrección del simulacro A",
+     "max": 1.5,
+     "groups": [
+      {
+       "label": "Cuestión 1 (máx. 0,5)",
+       "max": 0.5
+      },
+      {
+       "label": "Cuestión 2 (máx. 0,5)",
+       "max": 0.5
+      },
+      {
+       "label": "Cuestión 3 (máx. 0,5)",
+       "max": 0.5
+      }
+     ]
+    },
+    {
+     "t": "h2",
+     "x": "Simulacro B"
+    },
+    {
+     "t": "p",
+     "x": "**Fragmento:** capítulo 6, desde «Bergai —digo— se inventó partiendo precisamente de la escasez» hasta «Es que le dan miedo». Búscalo en tu libro y léelo dos veces.",
+     "cls": "item-cita"
+    },
+    {
+     "t": "write",
+     "id": "sb-1",
+     "label": "1. Explique qué es Bergai y quién la inventó.",
+     "rows": 5,
+     "counter": true,
+     "min": 60,
+     "max": 90
+    },
+    {
+     "t": "write",
+     "id": "sb-2",
+     "label": "2. Relacione el fragmento con el tema de la literatura como refugio.",
+     "rows": 5,
+     "counter": true,
+     "min": 60,
+     "max": 90
+    },
+    {
+     "t": "write",
+     "id": "sb-3",
+     "label": "3. ¿Qué función tienen en el pasaje las intervenciones del hombre de negro?",
+     "rows": 5,
+     "counter": true,
+     "min": 60,
+     "max": 90
+    },
+    {
+     "t": "selfscore",
+     "id": "sb",
+     "title": "Autocorrección del simulacro B",
+     "max": 1.5,
+     "groups": [
+      {
+       "label": "Cuestión 1 (máx. 0,5)",
+       "max": 0.5
+      },
+      {
+       "label": "Cuestión 2 (máx. 0,5)",
+       "max": 0.5
+      },
+      {
+       "label": "Cuestión 3 (máx. 0,5)",
+       "max": 0.5
+      }
+     ]
+    },
+    {
+     "t": "h2",
+     "x": "Simulacro C"
+    },
+    {
+     "t": "p",
+     "x": "**Fragmento:** capítulo 7, desde «Ya estoy otra vez en la cama con el pijama azul puesto» hasta «es la cajita dorada». Búscalo en tu libro y léelo dos veces.",
+     "cls": "item-cita"
+    },
+    {
+     "t": "write",
+     "id": "sc-1",
+     "label": "1. Explique qué ha ocurrido antes en este capítulo.",
+     "rows": 5,
+     "counter": true,
+     "min": 60,
+     "max": 90
+    },
+    {
+     "t": "write",
+     "id": "sc-2",
+     "label": "2. Explique la estructura circular de la novela a partir del fragmento.",
+     "rows": 5,
+     "counter": true,
+     "min": 60,
+     "max": 90
+    },
+    {
+     "t": "write",
+     "id": "sc-3",
+     "label": "3. Interprete el significado de la cajita dorada.",
+     "rows": 5,
+     "counter": true,
+     "min": 60,
+     "max": 90
+    },
+    {
+     "t": "selfscore",
+     "id": "sc",
+     "title": "Autocorrección del simulacro C",
+     "max": 1.5,
+     "groups": [
+      {
+       "label": "Cuestión 1 (máx. 0,5)",
+       "max": 0.5
+      },
+      {
+       "label": "Cuestión 2 (máx. 0,5)",
+       "max": 0.5
+      },
+      {
+       "label": "Cuestión 3 (máx. 0,5)",
+       "max": 0.5
+      }
+     ]
+    },
+    {
+     "t": "h2",
+     "x": "Banco de preguntas para entrenar"
+    },
+    {
+     "t": "list",
+     "items": [
+      "Explique el significado del título de la novela.",
+      "Caracterice al hombre de negro y explique su función en la obra.",
+      "Explique por qué se dice que *El cuarto de atrás* es una metanovela.",
+      "¿Qué papel tiene Carola en la novela?",
+      "Explique cómo aparece la educación de la mujer en la posguerra.",
+      "Explique qué representa Cúnigan para la narradora.",
+      "Relacione el fragmento con la novela fantástica según Todorov.",
+      "¿Cómo se presenta la figura de Franco en la novela?",
+      "Explique la función de los objetos (espejo, aparador, grabado) en la evocación del pasado.",
+      "Justifique el final abierto de la novela."
+     ],
+     "ordered": false
+    },
+    {
+     "t": "h2",
+     "x": "Un ejercicio más"
+    },
+    {
+     "t": "card",
+     "eyebrow": "Condiciones de examen",
+     "title": "Simulacro D en 15 minutos",
+     "body": [
+      {
+       "t": "p",
+       "x": "Sin apuntes y sin las pestañas anteriores. Solo el libro para leer el fragmento."
+      },
+      {
+       "t": "p",
+       "x": "**Fragmento:** capítulo 5, desde «Perdone, ¿está ahí Alejandro?» hasta «se llamaba Alejandro». Búscalo en tu libro y léelo dos veces.",
+       "cls": "item-cita"
+      },
+      {
+       "t": "timer",
+       "minutes": 15,
+       "label": "Tres cuestiones: 15 minutos"
+      },
+      {
+       "t": "write",
+       "id": "sd-1",
+       "label": "1. Identifique quién hace la pregunta y explique su papel en la novela.",
+       "rows": 5,
+       "counter": true,
+       "min": 60,
+       "max": 90
+      },
+      {
+       "t": "write",
+       "id": "sd-2",
+       "label": "2. Explique la relación entre este Alejandro y la novela que la narradora escribió de niña.",
+       "rows": 5,
+       "counter": true,
+       "min": 60,
+       "max": 90
+      },
+      {
+       "t": "write",
+       "id": "sd-3",
+       "label": "3. Comente cómo se mezclan realidad y ficción en el fragmento.",
+       "rows": 5,
+       "counter": true,
+       "min": 60,
+       "max": 90
+      },
+      {
+       "t": "selfscore",
+       "id": "sd",
+       "title": "Autocorrección del simulacro D",
+       "max": 1.5,
+       "groups": [
+        {
+         "label": "Cuestión 1 (máx. 0,5)",
+         "max": 0.5
+        },
+        {
+         "label": "Cuestión 2 (máx. 0,5)",
+         "max": 0.5
+        },
+        {
+         "label": "Cuestión 3 (máx. 0,5)",
+         "max": 0.5
+        }
+       ]
+      }
+     ],
+     "accent": "terracota"
+    },
+    {
+     "t": "copy",
+     "x": "Copiar todas mis respuestas",
+     "note": "Si tu profesora te pide entregar tu trabajo, copia tus respuestas y pégalas donde te indique."
+    }
+   ]
+  }
+ ]
+};
+(function () {
+  'use strict';
+
+  var D = window.MODULO;
+  var PFX = D.prefix;
+  var writeFields = [];
+
+  /* ---------- almacenamiento local (solo comodidad de la alumna) ---------- */
+  function save(key, value) {
+    try { localStorage.setItem(PFX + key, value); } catch (e) { /* sin almacenamiento */ }
+    if (window.MOTOR && window.MOTOR.alGuardar) { window.MOTOR.alGuardar(key); }
+  }
+  /* Contexto de cada campo (sesión y ficha) para etiquetarlo en la hoja de la profesora */
+  var CTX = { tab: '', card: '' };
+  function load(key) {
+    try { return localStorage.getItem(PFX + key); } catch (e) { return null; }
+  }
+  function debounce(fn, ms) {
+    var t = null;
+    return function () {
+      var args = arguments;
+      if (t) { clearTimeout(t); }
+      t = setTimeout(function () { fn.apply(null, args); }, ms);
+    };
+  }
+
+  /* ---------- utilidades DOM ---------- */
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) { n.className = cls; }
+    if (text !== undefined && text !== null) { n.textContent = text; }
+    return n;
+  }
+  function add(parent) {
+    for (var i = 1; i < arguments.length; i++) {
+      if (arguments[i]) { parent.appendChild(arguments[i]); }
+    }
+    return parent;
+  }
+  /* Marcado mínimo: ***negrita cursiva***, **negrita**, *cursiva*, ==resaltado== */
+  function inline(parent, s) {
+    var parts = String(s).split(/(\*\*\*[^*]+\*\*\*|\*\*[^*]+\*\*|==[^=]+==|\*[^*]+\*)/g);
+    for (var i = 0; i < parts.length; i++) {
+      var p = parts[i];
+      if (!p) { continue; }
+      if (p.indexOf('***') === 0 && p.length > 6) {
+        var st = el('strong');
+        add(st, el('em', null, p.slice(3, -3)));
+        parent.appendChild(st);
+      } else if (p.indexOf('**') === 0 && p.length > 4) {
+        parent.appendChild(el('strong', null, p.slice(2, -2)));
+      } else if (p.indexOf('==') === 0 && p.length > 4) {
+        parent.appendChild(el('mark', 'marcador', p.slice(2, -2)));
+      } else if (p.charAt(0) === '*' && p.length > 2) {
+        parent.appendChild(el('em', null, p.slice(1, -1)));
+      } else {
+        parent.appendChild(document.createTextNode(p));
+      }
+    }
+    return parent;
+  }
+  function plain(s) {
+    return String(s).replace(/\*\*\*|\*\*|==|\*/g, '');
+  }
+  function countWords(s) {
+    var t = String(s).trim();
+    if (!t) { return 0; }
+    return t.split(/\s+/).filter(function (w) { return /[0-9A-Za-zÁÉÍÓÚÜÑáéíóúüñ]/.test(w); }).length;
+  }
+  function fmtScore(n) {
+    return n.toFixed(2).replace('.', ',');
+  }
+  function scoreOptions(max) {
+    var out = [];
+    for (var v = 0; v <= max + 0.0001; v += 0.25) { out.push(Math.round(v * 100) / 100); }
+    return out;
+  }
+
+  /* ---------- bloques ---------- */
+  var R = {};
+
+
+  /* Respuesta modelo (solo aparece en la versión de la profesora) */
+  R.sol = function (b) {
+    var box = el('div', 'sol');
+    add(box, el('p', 'sol-titulo', 'Respuesta'));
+    add(box, inline(el('p'), b.x));
+    return box;
+  };
+  /* Avisos que dependen de si el envío a la hoja está activo */
+  var _aviso = null;
+  R.h2 = function (b) { return inline(el('h2'), b.x); };
+  R.h3 = function (b) { return inline(el('h3'), b.x); };
+  R.p = function (b) { return inline(el('p', b.cls || null), b.x); };
+  R.lead = function (b) { return inline(el('p', 'lead'), b.x); };
+
+  R.aviso = function (b) {
+    if (b.nube === true && !window.NUBE_ACTIVA) { return document.createComment('sin envío'); }
+    if (b.nube === false && window.NUBE_ACTIVA) { return document.createComment('con envío'); }
+    var box = el('div', 'aviso');
+    if (b.title) { add(box, el('p', 'aviso-titulo', b.title)); }
+    add(box, inline(el('p'), b.x));
+    return box;
+  };
+
+  R.badge = function (b) {
+    var cls = b.kind === 'oficial' ? 'badge badge-oficial' : 'badge badge-dep';
+    return el('span', cls, b.x);
+  };
+
+  R.list = function (b) {
+    var ul = el(b.ordered ? 'ol' : 'ul', 'lista');
+    b.items.forEach(function (it) { add(ul, inline(el('li'), it)); });
+    return ul;
+  };
+
+  R.table = function (b) {
+    var wrap = el('div', 'tabla-wrap');
+    var t = el('table', 'tabla');
+    if (b.head) {
+      var thead = el('thead');
+      var tr = el('tr');
+      b.head.forEach(function (h) { add(tr, inline(el('th'), h)); });
+      add(thead, tr);
+      add(t, thead);
+    }
+    var tb = el('tbody');
+    b.rows.forEach(function (r) {
+      var tr2 = el('tr');
+      r.forEach(function (c) { add(tr2, inline(el('td'), c)); });
+      add(tb, tr2);
+    });
+    add(t, tb);
+    return add(wrap, t);
+  };
+
+  R.card = function (b) {
+    var c = el('section', 'card' + (b.accent ? ' card-' + b.accent : ''));
+    if (b.eyebrow) { add(c, el('p', 'card-eyebrow', b.eyebrow)); }
+    if (b.title) { add(c, inline(el('h3', 'card-titulo'), b.title)); }
+    var prevCard = CTX.card;
+    CTX.card = plain(b.title || b.eyebrow || '');
+    renderBlocks(c, b.body || []);
+    CTX.card = prevCard;
+    return c;
+  };
+
+  /* Botón que abre un documento externo en otra pestaña */
+  R.link = function (b) {
+    var wrap = el('p', 'enlace');
+    var a = el('a', 'boton boton-sec', b.x + ' ↗');
+    a.href = b.href;
+    a.target = '_blank';
+    a.rel = 'noopener';
+    return add(wrap, a);
+  };
+
+  /* Bloque desplegable: claves para comprobar después de responder */
+  R.details = function (b) {
+    var d = el('details', 'claves');
+    add(d, el('summary', null, b.title || 'Ver claves'));
+    renderBlocks(d, b.body || []);
+    return d;
+  };
+
+  /* Campo de escritura con autoguardado y contador opcional */
+  R.write = function (b) {
+    var box = el('div', 'escritura');
+    var lab = el('label', 'escritura-label');
+    lab.htmlFor = 'w-' + b.id;
+    inline(lab, b.label);
+    add(box, lab);
+    if (b.hint) { add(box, inline(el('p', 'escritura-pista'), b.hint)); }
+    var ta = el('textarea', 'escritura-area');
+    ta.id = 'w-' + b.id;
+    ta.rows = b.rows || 6;
+    ta.spellcheck = false;
+    var prev = load('w-' + b.id);
+    if (prev) { ta.value = prev; }
+    add(box, ta);
+    var meta = el('div', 'escritura-meta');
+    var status = el('span', 'guardado', '');
+    var counter = null;
+    if (b.counter) {
+      counter = el('span', 'contador');
+      add(meta, counter);
+    }
+    add(meta, status);
+    add(box, meta);
+
+    function updateCount() {
+      if (!counter) { return; }
+      var n = countWords(ta.value);
+      var min = b.min || 200;
+      var max = b.max || 250;
+      var msg = n + ' palabras';
+      counter.className = 'contador';
+      if (n === 0) {
+        msg += ' · objetivo: ' + min + '-' + max;
+      } else if (n < min) {
+        msg += ' · faltan ' + (min - n);
+        counter.classList.add('contador-bajo');
+      } else if (n > max) {
+        msg += ' · sobran ' + (n - max);
+        counter.classList.add('contador-alto');
+      } else {
+        msg += ' · extensión correcta';
+        counter.classList.add('contador-ok');
+      }
+      counter.textContent = msg;
+    }
+    var persist = debounce(function () {
+      save('w-' + b.id, ta.value);
+      status.textContent = 'Guardado en este navegador';
+    }, 600);
+    ta.addEventListener('input', function () {
+      status.textContent = '…';
+      updateCount();
+      persist();
+    });
+    updateCount();
+    writeFields.push({ id: b.id, label: plain(b.label), node: ta, tab: CTX.tab, card: CTX.card });
+    return box;
+  };
+
+  /* Cuenta atrás */
+  R.timer = function (b) {
+    var box = el('div', 'reloj');
+    var label = el('p', 'reloj-label', b.label);
+    var disp = el('p', 'reloj-display');
+    var msg = el('p', 'reloj-msg');
+    var total = (b.minutes || 0) * 60;
+    var secs = total;
+    var h = null;
+    var bStart = el('button', 'boton', 'Iniciar');
+    function show() {
+      var m = Math.floor(secs / 60);
+      var s = secs % 60;
+      disp.textContent = (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+    }
+    function stop() {
+      if (h) { clearInterval(h); h = null; }
+      bStart.textContent = 'Reanudar';
+    }
+    function tick() {
+      secs--;
+      if (secs <= 0) {
+        secs = 0;
+        stop();
+        msg.textContent = 'Tiempo. Termina la frase que estás escribiendo y revisa.';
+        box.classList.add('reloj-fin');
+      }
+      show();
+    }
+    function start() {
+      if (h) { return; }
+      msg.textContent = '';
+      box.classList.remove('reloj-fin');
+      h = setInterval(tick, 1000);
+      bStart.textContent = 'En marcha';
+    }
+    function reset() {
+      stop();
+      secs = total;
+      bStart.textContent = 'Iniciar';
+      msg.textContent = '';
+      box.classList.remove('reloj-fin');
+      show();
+    }
+    var btns = el('div', 'reloj-botones');
+    bStart.type = 'button';
+    bStart.addEventListener('click', start);
+    var bPause = el('button', 'boton boton-sec', 'Pausar');
+    bPause.type = 'button';
+    bPause.addEventListener('click', stop);
+    var bReset = el('button', 'boton boton-sec', 'Reiniciar');
+    bReset.type = 'button';
+    bReset.addEventListener('click', reset);
+    add(btns, bStart, bPause, bReset);
+    show();
+    return add(box, label, disp, btns, msg);
+  };
+
+  /* Autocalificación con los criterios oficiales */
+  R.selfscore = function (b) {
+    var box = el('div', 'ejercicio autoeval');
+    if (b.title) { add(box, el('p', 'ejercicio-titulo', b.title)); }
+    if (b.intro) { add(box, inline(el('p', 'ejercicio-intro'), b.intro)); }
+    var totalEl = el('p', 'autoeval-total');
+    var sels = [];
+    function recalc() {
+      var t = 0;
+      sels.forEach(function (s) { t += Number(s.value || 0); });
+      if (t < 0) { t = 0; }
+      totalEl.textContent = 'Total: ' + fmtScore(t) + ' / ' + fmtScore(b.max);
+    }
+    b.groups.forEach(function (g, i) {
+      var row = el('div', 'autoeval-fila');
+      var lab = el('label', 'autoeval-label');
+      lab.htmlFor = 's-' + b.id + '-' + i;
+      inline(lab, g.label);
+      var sel = el('select', 'selector');
+      sel.id = 's-' + b.id + '-' + i;
+      scoreOptions(g.max).forEach(function (v) {
+        var o = el('option', null, fmtScore(v));
+        o.value = String(v);
+        add(sel, o);
+      });
+      var prev = load('s-' + b.id + '-' + i);
+      if (prev !== null) { sel.value = prev; }
+      sel.addEventListener('change', function () {
+        save('s-' + b.id + '-' + i, sel.value);
+        recalc();
+      });
+      sels.push(sel);
+      add(row, lab, sel);
+      add(box, row);
+    });
+    add(box, totalEl);
+    recalc();
+    return box;
+  };
+
+  /* Copiar todas las respuestas escritas */
+  R.copy = function (b) {
+    var wrap = el('div', 'copiar');
+    var btn = el('button', 'boton', b.x || 'Copiar mis respuestas');
+    btn.type = 'button';
+    var msg = el('span', 'copiar-msg');
+    btn.addEventListener('click', function () {
+      var lines = [D.title + ' · ' + D.course, ''];
+      writeFields.forEach(function (f) {
+        if (b.ids && b.ids.indexOf(f.id) === -1) { return; }
+        lines.push('## ' + f.label);
+        lines.push(f.node.value.trim() || '(sin respuesta)');
+        lines.push('');
+      });
+      var text = lines.join('\n');
+      function fallback() {
+        var ta = el('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); msg.textContent = 'Copiado.'; } catch (e) { msg.textContent = 'No se pudo copiar.'; }
+        document.body.removeChild(ta);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { msg.textContent = 'Copiado. Pégalo donde te indique tu profesora.'; }, fallback);
+      } else {
+        fallback();
+      }
+    });
+    if (b.note) { add(wrap, inline(el('p', 'copiar-nota'), b.note)); }
+    return add(wrap, btn, msg);
+  };
+
+  function renderBlocks(parent, blocks) {
+    blocks.forEach(function (b) {
+      var fn = R[b.t];
+      if (fn) { parent.appendChild(fn(b)); }
+    });
+  }
+
+  /* ---------- página ---------- */
+  function build() {
+    var root = document.getElementById('app');
+    var header = el('header', 'cabecera');
+    var hin = el('div', 'cabecera-in');
+    if (D.back) {
+      var back = el('a', 'volver', D.back.x);
+      back.href = D.back.href;
+      add(hin, back);
+    }
+    add(hin, el('p', 'eyebrow', D.eyebrow));
+    add(hin, el('h1', 'titulo', D.title));
+    if (D.subtitle) { add(hin, inline(el('p', 'subtitulo'), D.subtitle)); }
+    var nav = el('nav', 'pestanas');
+    nav.setAttribute('role', 'tablist');
+    add(hin, nav);
+    add(header, hin);
+    add(root, header, el('div', 'divisor'));
+
+    var main = el('main', 'contenido');
+    add(root, main);
+
+    var tabBtns = [];
+    var panels = [];
+    D.tabs.forEach(function (tab, i) {
+      var btn = el('button', 'pestana', tab.label);
+      btn.type = 'button';
+      btn.setAttribute('role', 'tab');
+      btn.addEventListener('click', function () { show(i); });
+      tabBtns.push(btn);
+      add(nav, btn);
+      var panel = el('section', 'panel');
+      panel.setAttribute('role', 'tabpanel');
+      CTX.tab = 'Sesión ' + (i + 1);
+      CTX.card = '';
+      add(panel, el('p', 'panel-eyebrow', 'Sesión ' + (i + 1) + ' de ' + D.tabs.length));
+      add(panel, el('h2', 'panel-titulo', tab.title || tab.label));
+      renderBlocks(panel, tab.blocks);
+      panels.push(panel);
+      add(main, panel);
+    });
+    if (D.footer) { add(main, inline(el('p', 'pie'), D.footer)); }
+
+    var bar = el('div', 'mininav');
+    var bPrev = el('button', 'mininav-btn', '← Anterior');
+    bPrev.type = 'button';
+    var pos = el('span', 'mininav-pos');
+    var bNext = el('button', 'mininav-btn', 'Siguiente →');
+    bNext.type = 'button';
+    add(bar, bPrev, pos, bNext);
+    add(root, bar);
+
+    var current = 0;
+    function show(i, noScroll) {
+      current = i;
+      panels.forEach(function (p, k) { p.hidden = k !== i; });
+      tabBtns.forEach(function (b, k) {
+        b.classList.toggle('activa', k === i);
+        b.setAttribute('aria-selected', k === i ? 'true' : 'false');
+      });
+      pos.textContent = (i + 1) + ' / ' + panels.length + ' · ' + D.tabs[i].label;
+      bPrev.disabled = i === 0;
+      bNext.disabled = i === panels.length - 1;
+      save('tab', String(i));
+      if (!noScroll) { window.scrollTo({ top: 0, behavior: 'smooth' }); }
+    }
+    bPrev.addEventListener('click', function () { if (current > 0) { show(current - 1); } });
+    bNext.addEventListener('click', function () { if (current < panels.length - 1) { show(current + 1); } });
+
+    window.MOTOR = window.MOTOR || {};
+    window.MOTOR.PFX = PFX;
+    window.MOTOR.campos = writeFields;
+    window.MOTOR.leer = load;
+    window.MOTOR.escribirSinAviso = function (k, v) { try { localStorage.setItem(PFX + k, v); } catch (e) { /* nada */ } };
+    window.MOTOR.contar = countWords;
+    window.MOTOR.mininav = bar;
+
+    var start = Number(load('tab'));
+    if (!(start >= 0 && start < panels.length)) { start = 0; }
+    show(start, true);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', build);
+  } else {
+    build();
+  }
+})();
+
+/* ---------- Envío de respuestas a la hoja de la profesora ---------- */
+(function () {
+  'use strict';
+
+  /* Dirección del servicio de la profesora (Apps Script, termina en /exec). Vacía = la página funciona sin envío. */
+  var ENDPOINT = CUARTO_ENDPOINT;
+  var GRUPOS = ['2º A', '2º B'];
+  var MODULO = 'Martín Gaite · El cuarto de atrás';
+  var ESPERA = 15000;
+  var activo = /^https:\/\/script\.google\.com\/macros\/s\/.+\/exec$/.test(ENDPOINT);
+
+  var M, pendientes = {}, enviado = {}, temporizador = null, enviando = false, bloqueado = false;
+  var barra, estado, nombreTxt, btnEnviar, btnCambiar;
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) { n.className = cls; }
+    if (text !== undefined && text !== null) { n.textContent = text; }
+    return n;
+  }
+  function boton(cls, text) { var b = el('button', cls, text); b.type = 'button'; return b; }
+
+  function identidad() {
+    try { return JSON.parse(localStorage.getItem(M.PFX + 'nube-identidad') || 'null'); } catch (e) { return null; }
+  }
+  function guardarIdentidad(id) { try { localStorage.setItem(M.PFX + 'nube-identidad', JSON.stringify(id)); } catch (e) { /* nada */ } }
+  function marcarConfirmada() { try { sessionStorage.setItem(M.PFX + 'nube-ok', '1'); } catch (e) { /* nada */ } }
+  function yaConfirmada() { try { return sessionStorage.getItem(M.PFX + 'nube-ok') === '1'; } catch (e) { return false; } }
+  function norm(t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ').trim(); }
+
+  function campo(id) {
+    for (var i = 0; i < M.campos.length; i++) { if (M.campos[i].id === id) { return M.campos[i]; } }
+    return null;
+  }
+  /* Lo que hay escrito ahora en el campo (aunque aún no se haya guardado en el navegador) */
+  function valor(id) {
+    var f = campo(id);
+    if (f && f.node) { return f.node.value; }
+    return M.leer('w-' + id) || '';
+  }
+  function clavesConTexto() {
+    return M.campos.filter(function (f) { return (valor(f.id) || '').trim(); }).map(function (f) { return f.id; });
+  }
+  function item(id) {
+    var f = campo(id);
+    var texto = valor(id);
+    var m = /^(?:c|tb)(\d)/.exec(id);
+    var apartado = f ? [f.card, f.label].filter(Boolean).join(' · ') : id;
+    return { clave: id, sesion: f ? f.tab : '', poema: m ? Number(m[1]) : '', apartado: apartado, texto: texto, palabras: M.contar(texto) };
+  }
+  function carga(ids, idForzada) {
+    var id = idForzada || identidad();
+    return { accion: 'guardar', modulo: MODULO, alumna: id.nombre, grupo: id.grupo, codigo: id.codigo, items: ids.map(item) };
+  }
+
+  function programar(ms) {
+    if (temporizador) { clearTimeout(temporizador); }
+    temporizador = setTimeout(enviar, ms);
+    pintar('pendiente');
+  }
+
+  function enviar() {
+    temporizador = null;
+    if (bloqueado) { return; }
+    var ids = Object.keys(pendientes);
+    if (!ids.length) { pintar('ok'); return; }
+    if (enviando) { programar(3000); return; }
+    enviando = true;
+    pintar('enviando');
+    ids.forEach(function (k) { delete pendientes[k]; });
+    var paquete = carga(ids);
+    fetch(ENDPOINT, { method: 'POST', body: JSON.stringify(paquete) })
+      .then(function (r) { return r.json(); })
+      .then(function (res) {
+        enviando = false;
+        if (res && res.error === 'codigo') { pintar('codigo'); return; }
+        if (!res || !res.ok) { throw new Error('error'); }
+        paquete.items.forEach(function (it) { enviado[it.clave] = it.texto; });
+        try { localStorage.setItem(M.PFX + 'nube-ultimo', new Date().toISOString()); } catch (e) { /* nada */ }
+        if (Object.keys(pendientes).length) { programar(2000); } else { pintar('ok'); }
+      })
+      .catch(function () {
+        enviando = false;
+        ids.forEach(function (k) { pendientes[k] = true; });
+        pintar('error');
+        if (temporizador) { clearTimeout(temporizador); }
+        temporizador = setTimeout(enviar, 60000);
+      });
+  }
+
+  /* Al cerrar la pestaña o la tapa del Chromebook se envía lo pendiente al momento */
+  function enviarYa(idForzada, ids) {
+    if (bloqueado && !idForzada) { return; }
+    ids = ids || Object.keys(pendientes);
+    if (!ids.length || !navigator.sendBeacon) { return; }
+    var ok = navigator.sendBeacon(ENDPOINT, new Blob([JSON.stringify(carga(ids, idForzada))], { type: 'text/plain;charset=utf-8' }));
+    if (ok && !idForzada) { ids.forEach(function (k) { delete pendientes[k]; }); }
+  }
+
+  function hora(iso) {
+    var d = new Date(iso);
+    return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+  }
+
+  function pintar(modo) {
+    if (!estado) { return; }
+    var id = identidad();
+    nombreTxt.textContent = id ? id.nombre + (id.grupo ? ' · ' + id.grupo : '') : '';
+    btnEnviar.style.display = id ? '' : 'none';
+    btnCambiar.textContent = id ? 'Cambiar' : 'Identificarme';
+    var ultimo = null;
+    try { ultimo = localStorage.getItem(M.PFX + 'nube-ultimo'); } catch (e) { /* nada */ }
+    var msg = {
+      sin: 'Identifícate para que tus respuestas lleguen a tu profesora.',
+      ok: 'Todo enviado a tu profesora' + (ultimo ? ' (' + hora(ultimo) + ')' : '') + '.',
+      pendiente: 'Cambios pendientes: se enviarán en unos segundos.',
+      enviando: 'Enviando…',
+      error: 'No se ha podido enviar. Se reintentará solo; comprueba la conexión.',
+      recuperando: 'Buscando tus respuestas guardadas…',
+      codigo: 'Ese nombre ya está registrado con otro código. Pulsa «Cambiar» y escribe tu código.'
+    };
+    var m = id ? modo : 'sin';
+    estado.className = 'nube-estado ' + (m === 'error' || m === 'codigo' ? 'error' : m === 'sin' ? 'sin' : '');
+    estado.textContent = msg[m] || '';
+    colocar();
+  }
+
+  /* Al cambiar de alumna en el mismo ordenador se envía lo de la anterior y se vacía la página */
+  function cambiarDePersona(anterior) {
+    var ids = clavesConTexto();
+    if (anterior && ids.length) { enviarYa(anterior, ids); }
+    try {
+      for (var i = localStorage.length - 1; i >= 0; i--) {
+        var k = localStorage.key(i);
+        if (k && k.indexOf(M.PFX) === 0 && /^(w-|s-|nube-ultimo)/.test(k.slice(M.PFX.length))) { localStorage.removeItem(k); }
+      }
+    } catch (e) { /* nada */ }
+    Object.keys(pendientes).forEach(function (k) { delete pendientes[k]; });
+    /* Se vacía la pantalla y no se envía nada más hasta recargar con la nueva alumna */
+    M.campos.forEach(function (f) { if (f.node) { f.node.value = ''; } });
+    enviado = {};
+    bloqueado = true;
+    if (temporizador) { clearTimeout(temporizador); temporizador = null; }
+  }
+
+  function dialogo(obligatorio, avisoInicial) {
+    var id = identidad() || {};
+    var fondo = el('div', 'nube-fondo');
+    var caja = el('div', 'nube-dialogo');
+    caja.setAttribute('role', 'dialog');
+    caja.setAttribute('aria-modal', 'true');
+    var nombre = el('input'); nombre.type = 'text'; nombre.id = 'nube-nombre'; nombre.autocomplete = 'off'; nombre.placeholder = 'Nombre y dos apellidos';
+    var grupo = el('select'); grupo.id = 'nube-grupo';
+    var op0 = el('option', null, 'Elige tu grupo'); op0.value = ''; grupo.appendChild(op0);
+    GRUPOS.forEach(function (g) { var o = el('option', null, g); o.value = g; grupo.appendChild(o); });
+    var codigo = el('input'); codigo.type = 'text'; codigo.id = 'nube-codigo'; codigo.inputMode = 'numeric'; codigo.maxLength = 4; codigo.autocomplete = 'off'; codigo.placeholder = '4 cifras';
+    if (!obligatorio) {
+      nombre.value = id.nombre || '';
+      grupo.value = GRUPOS.indexOf(id.grupo) > -1 ? id.grupo : '';
+      codigo.value = id.codigo || '';
+    }
+    var aviso = el('p', 'nube-aviso', avisoInicial || '');
+    var aceptar = boton('boton', 'Guardar y continuar');
+    var fila = el('div', 'botones');
+    fila.appendChild(aceptar);
+    if (!obligatorio && identidad()) {
+      var cancelar = boton('boton boton-sec', 'Cancelar');
+      cancelar.addEventListener('click', cerrar);
+      fila.appendChild(cancelar);
+    }
+    caja.appendChild(el('h3', null, 'Identifícate'));
+    caja.appendChild(el('p', null, 'Para que tus respuestas lleguen a tu profesora tienes que identificarte. Escribe siempre el mismo nombre y el mismo código: con ellos recuperarás lo que ya habías escrito aunque el ordenador lo borre.'));
+    [['nube-nombre', 'Nombre y apellidos', nombre], ['nube-grupo', 'Grupo', grupo], ['nube-codigo', 'Código personal (inventa 4 cifras y no lo olvides)', codigo]].forEach(function (f) {
+      var l = el('label', null, f[1]); l.htmlFor = f[0];
+      caja.appendChild(l);
+      caja.appendChild(f[2]);
+    });
+    caja.appendChild(aviso);
+    caja.appendChild(fila);
+    fondo.appendChild(caja);
+    document.body.appendChild(fondo);
+    nombre.focus();
+
+    function cerrar() { if (fondo.parentNode) { fondo.parentNode.removeChild(fondo); } }
+    aceptar.addEventListener('click', function () {
+      var n = nombre.value.replace(/\s+/g, ' ').trim();
+      var c = codigo.value.replace(/\D/g, '');
+      if (n.split(' ').length < 2) { aviso.textContent = 'Escribe tu nombre y al menos un apellido.'; return; }
+      if (!grupo.value) { aviso.textContent = 'Elige tu grupo.'; return; }
+      if (c.length !== 4) { aviso.textContent = 'El código debe tener 4 cifras.'; return; }
+      var anterior = identidad();
+      var otra = anterior && (norm(anterior.nombre) !== norm(n) || anterior.codigo !== c);
+      if (otra) { cambiarDePersona(anterior); }
+      guardarIdentidad({ nombre: n, grupo: grupo.value, codigo: c });
+      marcarConfirmada();
+      cerrar();
+      recuperar(!!otra);
+    });
+  }
+
+  /* Cada vez que se abre la página, la alumna confirma quién es */
+  function confirmar() {
+    var id = identidad();
+    var fondo = el('div', 'nube-fondo');
+    var caja = el('div', 'nube-dialogo');
+    var si = boton('boton', 'Sí, soy yo');
+    var no = boton('boton boton-sec', 'No, soy otra persona');
+    caja.appendChild(el('h3', null, '¿Eres tú?'));
+    var p = el('p'); p.appendChild(el('strong', null, id.nombre)); p.appendChild(document.createTextNode(id.grupo ? ' · ' + id.grupo : ''));
+    caja.appendChild(p);
+    caja.appendChild(el('p', null, 'Tus respuestas se enviarán a tu profesora con este nombre.'));
+    var fila = el('div', 'botones'); fila.appendChild(si); fila.appendChild(no);
+    caja.appendChild(fila);
+    fondo.appendChild(caja);
+    document.body.appendChild(fondo);
+    si.focus();
+    function cerrar() { fondo.parentNode.removeChild(fondo); }
+    si.addEventListener('click', function () { cerrar(); marcarConfirmada(); recuperar(false); });
+    no.addEventListener('click', function () { cerrar(); dialogo(true); });
+  }
+
+  /* Trae de la hoja lo que la alumna ya había escrito, rellena lo que falte aquí y envía lo nuevo */
+  function recuperar(recargar) {
+    var id = identidad();
+    pintar('recuperando');
+    var registrar = true;
+    try { registrar = sessionStorage.getItem(M.PFX + 'nube-recargada') !== '1'; sessionStorage.removeItem(M.PFX + 'nube-recargada'); } catch (e) { /* nada */ }
+    fetch(ENDPOINT, { method: 'POST', body: JSON.stringify({ accion: 'recuperar', modulo: MODULO, alumna: id.nombre, grupo: id.grupo, codigo: id.codigo, registrar: registrar }) })
+      .then(function (r) { return r.json(); })
+      .then(function (res) {
+        if (res && res.error === 'codigo') {
+          pintar('codigo');
+          dialogo(false, 'Ese nombre ya está registrado con otro código. Revisa tu código.');
+          return;
+        }
+        if (!res || !res.ok) { throw new Error('sin respuesta'); }
+        var nube = res.datos || {};
+        Object.keys(nube).forEach(function (k) { enviado[k] = nube[k]; });
+        if (recargar) { recargarPagina(); return; }
+        var traidas = 0;
+        Object.keys(nube).forEach(function (k) {
+          if (!(M.leer('w-' + k) || '').trim() && nube[k]) { M.escribirSinAviso('w-' + k, nube[k]); traidas++; }
+        });
+        clavesConTexto().forEach(function (k) { if (valor(k) !== nube[k]) { pendientes[k] = true; } });
+        if (traidas) {
+          enviarYa();
+          recargarPagina();
+          return;
+        }
+        enviar();
+      })
+      .catch(function () {
+        if (recargar) { recargarPagina(); return; }
+        pintar('error');
+        if (temporizador) { clearTimeout(temporizador); }
+        temporizador = setTimeout(function () { recuperar(false); }, 60000);
+      });
+  }
+
+  function recargarPagina() {
+    try { sessionStorage.setItem(M.PFX + 'nube-recargada', '1'); } catch (e) { /* nada */ }
+    bloqueado = true;
+    window.location.reload();
+  }
+
+  function colocar() {
+    if (!barra || !M.mininav) { return; }
+    var h = M.mininav.offsetHeight;
+    barra.style.bottom = h + 'px';
+    document.body.style.paddingBottom = (h + barra.offsetHeight + 16) + 'px';
+  }
+
+  function montar() {
+    M = window.MOTOR;
+    if (!activo || !M || !M.campos) { return; }
+    M.alGuardar = function (key) {
+      var m = /^w-(.+)$/.exec(key);
+      if (!m || !identidad() || bloqueado) { return; }
+      if (enviado[m[1]] === valor(m[1])) { return; }
+      pendientes[m[1]] = true;
+      programar(ESPERA);
+    };
+    barra = el('div', 'nube');
+    var interior = el('div', 'nube-in');
+    nombreTxt = el('b', 'nube-nombre');
+    estado = el('span', 'nube-estado');
+    btnEnviar = boton('nube-btn', 'Enviar ahora');
+    btnCambiar = boton('nube-btn', 'Identificarme');
+    btnEnviar.addEventListener('click', function () {
+      clavesConTexto().forEach(function (k) { pendientes[k] = true; });
+      enviar();
+    });
+    btnCambiar.addEventListener('click', function () { dialogo(false); });
+    interior.appendChild(nombreTxt);
+    interior.appendChild(estado);
+    var botones = el('span'); botones.appendChild(btnEnviar); botones.appendChild(btnCambiar);
+    interior.appendChild(botones);
+    barra.appendChild(interior);
+    document.body.appendChild(barra);
+    window.addEventListener('resize', colocar);
+
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') { enviarYa(); } });
+    window.addEventListener('pagehide', function () { enviarYa(); });
+    window.addEventListener('online', function () { if (Object.keys(pendientes).length) { enviar(); } });
+
+    if (identidad()) {
+      pintar('ok');
+      if (yaConfirmada()) { setTimeout(function () { recuperar(false); }, 600); }
+      else { setTimeout(confirmar, 600); }
+    } else {
+      pintar('sin');
+      setTimeout(function () { dialogo(true); }, 600);
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function () { setTimeout(montar, 0); });
+  } else {
+    setTimeout(montar, 0);
+  }
+})();
+</script>
+</body>
+</html>

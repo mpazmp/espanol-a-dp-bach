@@ -14,7 +14,8 @@ bachillerato-lomloe/
     ├── la-realidad-y-el-deseo/
     │   └── index.html              ← Cernuda (publicado)
     ├── la-casa-de-bernarda-alba/   ← Lorca (pendiente)
-    └── el-cuarto-de-atras/         ← Martín Gaite (pendiente)
+    └── el-cuarto-de-atras/
+        └── index.html              ← Martín Gaite (publicado)
 ```
 
 ## Reglas para cada libro nuevo
@@ -31,7 +32,12 @@ bachillerato-lomloe/
 - Portada: `https://mpazmp.github.io/espanol-a-dp-bach/bachillerato-lomloe/lecturas/`
 - El árbol de la ciencia: `https://mpazmp.github.io/espanol-a-dp-bach/bachillerato-lomloe/lecturas/arbol-de-la-ciencia/`
 - La realidad y el deseo: `https://mpazmp.github.io/espanol-a-dp-bach/bachillerato-lomloe/lecturas/la-realidad-y-el-deseo/`
+- El cuarto de atrás: `https://mpazmp.github.io/espanol-a-dp-bach/bachillerato-lomloe/lecturas/el-cuarto-de-atras/`
 
 ## Cernuda: antología de clase
 
 Los 40 poemas no están en GitHub. Están en un documento de Google Drive («Cernuda · La realidad y el deseo · Antología de clase (40 poemas)»), compartido solo con el dominio del colegio. Cada ficha de la página enlaza a su poema dentro de ese documento.
+
+## El cuarto de atrás: envío de respuestas
+
+Las respuestas llegan a la hoja «El cuarto de atrás 2º Bach · Respuestas de las alumnas» (Drive › 2º Bachillerato 26-27 › Hojas de respuestas). La dirección del Apps Script está en la línea `var CUARTO_ENDPOINT` de `el-cuarto-de-atras/index.html`. El módulo se identifica como «Martín Gaite · El cuarto de atrás». La versión con respuestas no se sube aquí.
