@@ -478,7 +478,8 @@ window.MODULO = (function () {
         if (!n) { return ''; }
         return 'Aciertos a la primera: ' + aciertos() + ' de ' + n + ' respondidas (' + total + ' preguntas)';
       },
-      nota: function () { return Object.keys(res).length ? aciertos() : ''; } });
+      nota: function () { return Object.keys(res).length ? aciertos() : ''; },
+      max: function () { return Object.keys(res).length || ''; } });
     return function (idx, ok) {
       if (Object.prototype.hasOwnProperty.call(res, idx)) { return; }
       res[idx] = ok ? 1 : 0;
@@ -965,7 +966,8 @@ window.MODULO = (function () {
         var hay = false;
         b.groups.forEach(function (g, i) { var v = load('s-' + b.id + '-' + i); if (v !== null) { t += Number(v); hay = true; } });
         return hay ? Math.round(Math.max(t, 0) * 100) / 100 : '';
-      } });
+      },
+      max: function () { return b.max; } });
     return box;
   };
 
@@ -1153,6 +1155,7 @@ window.MODULO = (function () {
     window.MOTOR = window.MOTOR || {};
     window.MOTOR.PFX = PFX;
     window.MOTOR.modulo = D.title;
+    window.MOTOR.numPestanas = D.tabs.length;
     window.MOTOR.campos = campos;
     window.MOTOR.leer = load;
     window.MOTOR.escribirSinAviso = function (k, v) { try { localStorage.setItem(PFX + k, v); } catch (e) { /* nada */ } };
@@ -1183,6 +1186,12 @@ window.MODULO = (function () {
 
   var M, IDPFX, ENDPOINT, GRUPOS, MODULO, activo = false;
   var pendientes = {}, enviado = {}, temporizador = null, enviando = false, bloqueado = false;
+  /* Tiempo de trabajo: solo cuenta con la página visible y con actividad en los últimos 2 minutos */
+  var segundos = 0, ultimaActividad = Date.now(), PAUSA = 120000;
+  function minutos() { return Math.floor(segundos / 60); }
+  function itemTiempo() {
+    return { clave: '_tiempo', pestana: '', tarea: 'Tiempo de trabajo en el módulo (minutos)', tipo: 'Tiempo', texto: String(minutos()), palabras: '', nota: minutos(), max: '' };
+  }
   var barra, estado, nombreTxt, btnEnviar, btnCambiar;
 
   function el(tag, cls, text) {
@@ -1214,6 +1223,7 @@ window.MODULO = (function () {
     return M.campos.filter(function (f) { return (f.valor() || '').trim(); }).map(function (f) { return f.id; });
   }
   function item(id) {
+    if (id === '_tiempo') { return itemTiempo(); }
     var f = campo(id);
     var texto = valor(id);
     var nota = f && f.nota ? f.nota() : '';
@@ -1224,12 +1234,13 @@ window.MODULO = (function () {
       tipo: f ? f.tipo : '',
       texto: texto,
       palabras: f && f.tipo === 'Texto' ? M.contar(texto) : '',
-      nota: nota === null || nota === undefined ? '' : nota
+      nota: nota === null || nota === undefined ? '' : nota,
+      max: f && f.max ? (f.max() || '') : ''
     };
   }
   function carga(ids, idForzada) {
     var id = idForzada || identidad();
-    return { accion: 'guardar', modulo: MODULO, alumna: id.nombre, grupo: id.grupo, codigo: id.codigo, items: ids.map(item) };
+    return { accion: 'guardar', modulo: MODULO, alumna: id.nombre, grupo: id.grupo, codigo: id.codigo, totalTareas: M.campos.length, pestanas: M.numPestanas || 0, items: ids.map(item) };
   }
 
   function programar(ms) {
@@ -1308,7 +1319,8 @@ window.MODULO = (function () {
   function cambiarDePersona(anterior) {
     var ids = clavesConValor();
     if (anterior && ids.length) { enviarYa(anterior, ids); }
-    var patron = /^m\d+-(w-|s-|g-|q-|c-|nube-ultimo)/;
+    var patron = /^m\d+-(w-|s-|g-|q-|c-|nube-ultimo|nube-tiempo)/;
+    segundos = 0;
     try {
       for (var i = localStorage.length - 1; i >= 0; i--) {
         var k = localStorage.key(i);
@@ -1415,6 +1427,8 @@ window.MODULO = (function () {
         if (!res || !res.ok) { throw new Error('sin respuesta'); }
         if (res.nombre && res.nombre !== id.nombre) { id.nombre = res.nombre; guardarIdentidad(id); }
         var nube = res.datos || {};
+        var enNube = Number(nube._tiempo) || 0;
+        if (enNube > minutos()) { segundos = enNube * 60; guardarTiempo(); }
         Object.keys(nube).forEach(function (k) { enviado[k] = nube[k]; });
         if (recargar) { recargarPagina(); return; }
         var traidas = 0;
@@ -1461,6 +1475,26 @@ window.MODULO = (function () {
     return null;
   }
 
+  function guardarTiempo() { try { localStorage.setItem(M.PFX + 'nube-tiempo', String(segundos)); } catch (e) { /* nada */ } }
+
+  function contarTiempo() {
+    try { segundos = Number(localStorage.getItem(M.PFX + 'nube-tiempo')) || 0; } catch (e) { segundos = 0; }
+    ['keydown', 'input', 'click', 'scroll', 'mousemove', 'touchstart', 'change'].forEach(function (ev) {
+      document.addEventListener(ev, function () { ultimaActividad = Date.now(); }, { passive: true, capture: true });
+    });
+    setInterval(function () {
+      if (bloqueado || !identidad() || document.visibilityState !== 'visible') { return; }
+      if (Date.now() - ultimaActividad > PAUSA) { return; }
+      var antes = minutos();
+      segundos++;
+      if (segundos % 15 === 0) { guardarTiempo(); }
+      if (minutos() !== antes && String(minutos()) !== enviado._tiempo) {
+        pendientes._tiempo = true;
+        if (!temporizador && !enviando) { programar(ESPERA); }
+      }
+    }, 1000);
+  }
+
   function montar() {
     M = window.MOTOR;
     if (!M || !M.campos) { return; }
@@ -1496,7 +1530,8 @@ window.MODULO = (function () {
     document.body.appendChild(barra);
     window.addEventListener('resize', colocar);
 
-    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') { enviarYa(); } });
+    contarTiempo();
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') { guardarTiempo(); enviarYa(); } });
     window.addEventListener('pagehide', function () { enviarYa(); });
     window.addEventListener('online', function () { if (Object.keys(pendientes).length) { enviar(); } });
 
