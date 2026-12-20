@@ -206,6 +206,22 @@ mark.marcador { background: #f6e6c4; color: inherit; padding: 0 2px; border-radi
   .mininav-pos { font-size: 12.5px; }
 }
 
+
+/* Envío a la profesora */
+.nube { position: fixed; left: 0; right: 0; z-index: 9; background: #eaf6f7; border-top: 1px solid #b9e0e4; font-size: 14px; }
+.nube-in { max-width: 920px; margin: 0 auto; padding: 6px 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+.nube-nombre { color: var(--azul-osc); }
+.nube-estado { flex: 1 1 220px; color: var(--tinta-suave); }
+.nube-estado.error { color: var(--no); font-weight: 600; }
+.nube-estado.sin { color: var(--terracota); font-weight: 600; }
+.nube-btn { background: var(--blanco); border: 1px solid var(--azul); color: var(--azul); border-radius: 4px; padding: 4px 10px; font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; margin-left: 4px; }
+.nube-fondo { position: fixed; inset: 0; background: rgba(15,47,77,.55); z-index: 50; display: flex; align-items: center; justify-content: center; padding: 16px; }
+.nube-dialogo { background: var(--blanco); border-radius: 6px; max-width: 440px; width: 100%; padding: 22px 24px; box-shadow: 0 10px 40px rgba(0,0,0,.25); }
+.nube-dialogo h3 { margin: 0 0 8px; color: var(--azul); }
+.nube-dialogo label { display: block; font-weight: 600; color: var(--azul-osc); margin: 12px 0 4px; font-size: 15px; }
+.nube-dialogo input, .nube-dialogo select { width: 100%; font: inherit; font-size: 16px; padding: 8px 10px; border: 1.5px solid var(--linea); border-radius: 4px; }
+.nube-dialogo .nube-aviso { color: var(--no); font-weight: 600; min-height: 1.2em; margin: 10px 0 0; font-size: 15px; }
+.nube-dialogo .botones { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
 </style>
 </head>
 <body>
@@ -416,10 +432,36 @@ window.MODULO = (function () {
   var D = window.MODULO;
   var PFX = D.prefix;
   var writeFields = [];
+  /* Todo lo que hace la alumna y se envía a la hoja: textos, tests, autocorrecciones y calibraciones */
+  var campos = [];
+  var CTX = { tab: '', card: '' };
+  var seqTest = 0;
+  var seqCalib = 0;
+  function registrar(f) { f.tab = CTX.tab; f.card = CTX.card; campos.push(f); }
+  function leerJSON(key) { try { return JSON.parse(load(key) || 'null'); } catch (e) { return null; } }
+  /* Primer intento de cada pregunta de un test (lo que de verdad sabía la alumna) */
+  function test(titulo, total) {
+    var id = 'test-' + (++seqTest);
+    var res = leerJSON('q-' + id) || {};
+    function aciertos() { var a = 0; Object.keys(res).forEach(function (k) { a += res[k]; }); return a; }
+    registrar({ id: id, label: plain(titulo || 'Test'), tipo: 'Test',
+      valor: function () {
+        var n = Object.keys(res).length;
+        if (!n) { return ''; }
+        return 'Aciertos a la primera: ' + aciertos() + ' de ' + n + ' respondidas (' + total + ' preguntas)';
+      },
+      nota: function () { return Object.keys(res).length ? aciertos() : ''; } });
+    return function (idx, ok) {
+      if (Object.prototype.hasOwnProperty.call(res, idx)) { return; }
+      res[idx] = ok ? 1 : 0;
+      save('q-' + id, JSON.stringify(res));
+    };
+  }
 
   /* ---------- almacenamiento local (solo comodidad de la alumna) ---------- */
   function save(key, value) {
     try { localStorage.setItem(PFX + key, value); } catch (e) { /* sin almacenamiento */ }
+    if (window.MOTOR && window.MOTOR.alGuardar) { window.MOTOR.alGuardar(key); }
   }
   function load(key) {
     try { return localStorage.getItem(PFX + key); } catch (e) { return null; }
@@ -532,7 +574,10 @@ window.MODULO = (function () {
     var c = el('section', 'card' + (b.accent ? ' card-' + b.accent : ''));
     if (b.eyebrow) { add(c, el('p', 'card-eyebrow', b.eyebrow)); }
     if (b.title) { add(c, inline(el('h3', 'card-titulo'), b.title)); }
+    var prevCard = CTX.card;
+    CTX.card = plain(b.title || b.eyebrow || '');
     renderBlocks(c, b.body || []);
+    CTX.card = prevCard;
     return c;
   };
 
@@ -596,6 +641,7 @@ window.MODULO = (function () {
     var box = el('div', 'ejercicio');
     if (b.title) { add(box, el('p', 'ejercicio-titulo', b.title)); }
     if (b.intro) { add(box, inline(el('p', 'ejercicio-intro'), b.intro)); }
+    var anotar = test(b.title, b.items.length);
     b.items.forEach(function (it, idx) {
       var item = el('div', 'item');
       add(item, inline(el('p', 'item-pregunta'), (b.items.length > 1 ? (idx + 1) + '. ' : '') + it.q));
@@ -610,6 +656,7 @@ window.MODULO = (function () {
           var all = opts.querySelectorAll('.opcion');
           for (var k = 0; k < all.length; k++) { all[k].classList.remove('correcta', 'incorrecta'); }
           var ok = i === it.ok;
+          anotar(idx, ok);
           btn.classList.add(ok ? 'correcta' : 'incorrecta');
           fb.className = 'feedback visible ' + (ok ? 'fb-ok' : 'fb-no');
           fb.textContent = '';
@@ -628,6 +675,7 @@ window.MODULO = (function () {
   R.tf = function (b) {
     var box = el('div', 'ejercicio');
     if (b.title) { add(box, el('p', 'ejercicio-titulo', b.title)); }
+    var anotarVF = test(b.title || 'Verdadero o falso', b.items.length);
     b.items.forEach(function (it, idx) {
       var item = el('div', 'item');
       add(item, inline(el('p', 'item-pregunta'), (idx + 1) + '. ' + it.q));
@@ -640,6 +688,7 @@ window.MODULO = (function () {
           var all = opts.querySelectorAll('.opcion');
           for (var k = 0; k < all.length; k++) { all[k].classList.remove('correcta', 'incorrecta'); }
           var ok = pair[1] === it.v;
+          anotarVF(idx, ok);
           btn.classList.add(ok ? 'correcta' : 'incorrecta');
           fb.className = 'feedback visible ' + (ok ? 'fb-ok' : 'fb-no');
           fb.textContent = '';
@@ -658,7 +707,8 @@ window.MODULO = (function () {
     var box = el('div', 'ejercicio');
     if (b.title) { add(box, el('p', 'ejercicio-titulo', b.title)); }
     if (b.intro) { add(box, inline(el('p', 'ejercicio-intro'), b.intro)); }
-    b.items.forEach(function (it) {
+    var anotarCl = test(b.title || 'Clasificar', b.items.length);
+    b.items.forEach(function (it, idx) {
       var item = el('div', 'item');
       add(item, inline(el('p', 'item-cita'), it.x));
       var sel = el('select', 'selector');
@@ -674,6 +724,7 @@ window.MODULO = (function () {
       sel.addEventListener('change', function () {
         if (sel.value === '') { fb.className = 'feedback'; return; }
         var ok = Number(sel.value) === it.c;
+        anotarCl(idx, ok);
         fb.className = 'feedback visible ' + (ok ? 'fb-ok' : 'fb-no');
         fb.textContent = '';
         inline(fb, (ok ? '✓ ' : '✗ No exactamente. ') + it.fb);
@@ -742,6 +793,7 @@ window.MODULO = (function () {
     });
     updateCount();
     writeFields.push({ id: b.id, label: plain(b.label), node: ta });
+    registrar({ id: b.id, label: plain(b.label), node: ta, tipo: 'Texto', valor: function () { return ta.value; } });
     return box;
   };
 
@@ -867,6 +919,25 @@ window.MODULO = (function () {
     });
     add(box, totalEl);
     recalc();
+    registrar({ id: 'nota-' + b.id, label: plain(b.title || 'Autocorrección'), tipo: 'Autocorrección',
+      valor: function () {
+        var partes = [];
+        var t = 0;
+        b.groups.forEach(function (g, i) {
+          var v = load('s-' + b.id + '-' + i);
+          if (v === null) { return; }
+          t += Number(v);
+          partes.push(plain(g.label) + ': ' + fmtScore(Number(v)));
+        });
+        if (!partes.length) { return ''; }
+        return partes.join(' · ') + ' · Total: ' + fmtScore(Math.max(t, 0)) + ' / ' + fmtScore(b.max);
+      },
+      nota: function () {
+        var t = 0;
+        var hay = false;
+        b.groups.forEach(function (g, i) { var v = load('s-' + b.id + '-' + i); if (v !== null) { t += Number(v); hay = true; } });
+        return hay ? Math.round(Math.max(t, 0) * 100) / 100 : '';
+      } });
     return box;
   };
 
@@ -898,10 +969,20 @@ window.MODULO = (function () {
     var btn = el('button', 'boton', 'Comparar con la corrección del departamento');
     btn.type = 'button';
     var out = el('div', 'comparacion');
+    var cid = 'calib-' + (++seqCalib);
+    var notaCalib = '';
+    registrar({ id: cid, label: plain(b.title || 'Calibración'), tipo: 'Calibración',
+      valor: function () { return load('g-' + cid) || ''; },
+      nota: function () { return notaCalib; } });
     btn.addEventListener('click', function () {
       out.textContent = '';
       var mine = 0;
       var ours = 0;
+      var detalle = [];
+      b.tramos.forEach(function (t, i) {
+        var v = sels[i].value === '' ? null : Number(sels[i].value);
+        detalle.push(plain(t.label) + ': ' + (v === null ? '—' : fmtScore(v)) + ' (dep. ' + fmtScore(t.ok) + ')');
+      });
       b.tramos.forEach(function (t, i) {
         var v = sels[i].value === '' ? null : Number(sels[i].value);
         if (v !== null) { mine += v; }
@@ -913,6 +994,8 @@ window.MODULO = (function () {
         add(out, p);
       });
       add(out, el('p', 'comparacion-total', 'Total del departamento: ' + fmtScore(ours) + ' · el tuyo: ' + fmtScore(mine)));
+      notaCalib = Math.round(mine * 100) / 100;
+      save('g-' + cid, detalle.join(' · ') + ' · Su total: ' + fmtScore(mine) + ' · departamento: ' + fmtScore(ours));
       if (b.moral) { add(out, inline(el('p', 'comparacion-moral'), b.moral)); }
     });
     add(box, btn, out);
@@ -1005,6 +1088,8 @@ window.MODULO = (function () {
       panel.setAttribute('role', 'tabpanel');
       add(panel, el('p', 'panel-eyebrow', 'Pestaña ' + (i + 1) + ' de ' + D.tabs.length));
       add(panel, el('h2', 'panel-titulo', tab.title || tab.label));
+      CTX.tab = (i + 1) + ' · ' + tab.label;
+      CTX.card = '';
       renderBlocks(panel, tab.blocks);
       panels.push(panel);
       add(main, panel);
@@ -1037,6 +1122,15 @@ window.MODULO = (function () {
     bPrev.addEventListener('click', function () { if (current > 0) { show(current - 1); } });
     bNext.addEventListener('click', function () { if (current < panels.length - 1) { show(current + 1); } });
 
+    window.MOTOR = window.MOTOR || {};
+    window.MOTOR.PFX = PFX;
+    window.MOTOR.modulo = D.title;
+    window.MOTOR.campos = campos;
+    window.MOTOR.leer = load;
+    window.MOTOR.escribirSinAviso = function (k, v) { try { localStorage.setItem(PFX + k, v); } catch (e) { /* nada */ } };
+    window.MOTOR.contar = countWords;
+    window.MOTOR.mininav = bar;
+
     var start = Number(load('tab'));
     if (!(start >= 0 && start < panels.length)) { start = 0; }
     show(start, true);
@@ -1046,6 +1140,352 @@ window.MODULO = (function () {
     document.addEventListener('DOMContentLoaded', build);
   } else {
     build();
+  }
+})();
+
+
+/* ---------- Envío de respuestas a la hoja de la profesora ---------- */
+(function () {
+  'use strict';
+
+  /* Dirección del servicio de la profesora para cada curso (Apps Script, termina en /exec). Vacía = la página funciona sin envío. */
+  var ENDPOINTS = { 'arg-1b-': 'https://script.google.com/macros/s/AKfycbyo3RtOSpAcIsE91AV_9IUjxLDv5oWyUt8eVukw7a2Kt3ZmzCwjsIds1ZqfFLyUyhG6/exec', 'arg-2b-': 'https://script.google.com/macros/s/AKfycbzVXTIKux1f7sk62wpwS52J2xh6kzLTFNJMtANzEq2wuRhMHWkl8XLQI_O8AVWijyXZ/exec' };
+  var GRUPOS_CURSO = { 'arg-1b-': ['1º Ciencias', '1º Letras'], 'arg-2b-': ['2º A', '2º B'] };
+  var ESPERA = 15000;
+
+  var M, IDPFX, ENDPOINT, GRUPOS, MODULO, activo = false;
+  var pendientes = {}, enviado = {}, temporizador = null, enviando = false, bloqueado = false;
+  var barra, estado, nombreTxt, btnEnviar, btnCambiar;
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) { n.className = cls; }
+    if (text !== undefined && text !== null) { n.textContent = text; }
+    return n;
+  }
+  function boton(cls, text) { var b = el('button', cls, text); b.type = 'button'; return b; }
+
+  /* La identidad es común a todos los módulos del curso: la alumna se identifica una vez */
+  function identidad() {
+    try { return JSON.parse(localStorage.getItem(IDPFX + 'nube-identidad') || 'null'); } catch (e) { return null; }
+  }
+  function guardarIdentidad(id) { try { localStorage.setItem(IDPFX + 'nube-identidad', JSON.stringify(id)); } catch (e) { /* nada */ } }
+  function marcarConfirmada() { try { sessionStorage.setItem(IDPFX + 'nube-ok', '1'); } catch (e) { /* nada */ } }
+  function yaConfirmada() { try { return sessionStorage.getItem(IDPFX + 'nube-ok') === '1'; } catch (e) { return false; } }
+  function norm(t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim(); }
+
+  function campo(id) {
+    for (var i = 0; i < M.campos.length; i++) { if (M.campos[i].id === id) { return M.campos[i]; } }
+    return null;
+  }
+  function valor(id) {
+    var f = campo(id);
+    return f ? (f.valor() || '') : '';
+  }
+  function clavesConValor() {
+    return M.campos.filter(function (f) { return (f.valor() || '').trim(); }).map(function (f) { return f.id; });
+  }
+  function item(id) {
+    var f = campo(id);
+    var texto = valor(id);
+    var nota = f && f.nota ? f.nota() : '';
+    return {
+      clave: id,
+      pestana: f ? f.tab : '',
+      tarea: f ? [f.card, f.label].filter(Boolean).join(' · ') : id,
+      tipo: f ? f.tipo : '',
+      texto: texto,
+      palabras: f && f.tipo === 'Texto' ? M.contar(texto) : '',
+      nota: nota === null || nota === undefined ? '' : nota
+    };
+  }
+  function carga(ids, idForzada) {
+    var id = idForzada || identidad();
+    return { accion: 'guardar', modulo: MODULO, alumna: id.nombre, grupo: id.grupo, codigo: id.codigo, items: ids.map(item) };
+  }
+
+  function programar(ms) {
+    if (temporizador) { clearTimeout(temporizador); }
+    temporizador = setTimeout(enviar, ms);
+    pintar('pendiente');
+  }
+
+  function enviar() {
+    temporizador = null;
+    if (bloqueado) { return; }
+    var ids = Object.keys(pendientes);
+    if (!ids.length) { pintar('ok'); return; }
+    if (enviando) { programar(3000); return; }
+    enviando = true;
+    pintar('enviando');
+    ids.forEach(function (k) { delete pendientes[k]; });
+    var paquete = carga(ids);
+    fetch(ENDPOINT, { method: 'POST', body: JSON.stringify(paquete) })
+      .then(function (r) { return r.json(); })
+      .then(function (res) {
+        enviando = false;
+        if (res && res.error === 'codigo') { pintar('codigo'); return; }
+        if (!res || !res.ok) { throw new Error('error'); }
+        paquete.items.forEach(function (it) { enviado[it.clave] = it.texto; });
+        try { localStorage.setItem(M.PFX + 'nube-ultimo', new Date().toISOString()); } catch (e) { /* nada */ }
+        if (Object.keys(pendientes).length) { programar(2000); } else { pintar('ok'); }
+      })
+      .catch(function () {
+        enviando = false;
+        ids.forEach(function (k) { pendientes[k] = true; });
+        pintar('error');
+        if (temporizador) { clearTimeout(temporizador); }
+        temporizador = setTimeout(enviar, 60000);
+      });
+  }
+
+  /* Al cerrar la pestaña o la tapa del Chromebook se envía lo pendiente al momento */
+  function enviarYa(idForzada, ids) {
+    if (bloqueado && !idForzada) { return; }
+    ids = ids || Object.keys(pendientes);
+    if (!ids.length || !navigator.sendBeacon) { return; }
+    var ok = navigator.sendBeacon(ENDPOINT, new Blob([JSON.stringify(carga(ids, idForzada))], { type: 'text/plain;charset=utf-8' }));
+    if (ok && !idForzada) { ids.forEach(function (k) { delete pendientes[k]; }); }
+  }
+
+  function hora(iso) {
+    var d = new Date(iso);
+    return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+  }
+
+  function pintar(modo) {
+    if (!estado) { return; }
+    var id = identidad();
+    nombreTxt.textContent = id ? id.nombre + (id.grupo ? ' · ' + id.grupo : '') : '';
+    btnEnviar.style.display = id ? '' : 'none';
+    btnCambiar.textContent = id ? 'Cambiar' : 'Identificarme';
+    var ultimo = null;
+    try { ultimo = localStorage.getItem(M.PFX + 'nube-ultimo'); } catch (e) { /* nada */ }
+    var msg = {
+      sin: 'Identifícate para que tu trabajo llegue a tu profesora.',
+      ok: 'Todo enviado a tu profesora' + (ultimo ? ' (' + hora(ultimo) + ')' : '') + '.',
+      pendiente: 'Cambios pendientes: se enviarán en unos segundos.',
+      enviando: 'Enviando…',
+      error: 'No se ha podido enviar. Se reintentará solo; comprueba la conexión.',
+      recuperando: 'Buscando tu trabajo guardado…',
+      codigo: 'Ese nombre ya está registrado con otro código. Pulsa «Cambiar» y escribe tu código.'
+    };
+    var m = id ? modo : 'sin';
+    estado.className = 'nube-estado ' + (m === 'error' || m === 'codigo' ? 'error' : m === 'sin' ? 'sin' : '');
+    estado.textContent = msg[m] || '';
+    colocar();
+  }
+
+  /* Al cambiar de alumna en el mismo ordenador se envía lo de la anterior y se vacían los módulos del curso */
+  function cambiarDePersona(anterior) {
+    var ids = clavesConValor();
+    if (anterior && ids.length) { enviarYa(anterior, ids); }
+    var patron = /^m\d+-(w-|s-|g-|q-|c-|nube-ultimo)/;
+    try {
+      for (var i = localStorage.length - 1; i >= 0; i--) {
+        var k = localStorage.key(i);
+        if (k && k.indexOf(IDPFX) === 0 && patron.test(k.slice(IDPFX.length))) { localStorage.removeItem(k); }
+      }
+    } catch (e) { /* nada */ }
+    Object.keys(pendientes).forEach(function (k) { delete pendientes[k]; });
+    M.campos.forEach(function (f) { if (f.node) { f.node.value = ''; } });
+    enviado = {};
+    bloqueado = true;
+    if (temporizador) { clearTimeout(temporizador); temporizador = null; }
+  }
+
+  function dialogo(obligatorio, avisoInicial) {
+    var id = identidad() || {};
+    var fondo = el('div', 'nube-fondo');
+    var caja = el('div', 'nube-dialogo');
+    caja.setAttribute('role', 'dialog');
+    caja.setAttribute('aria-modal', 'true');
+    var nombre = el('input'); nombre.type = 'text'; nombre.id = 'nube-nombre'; nombre.autocomplete = 'off'; nombre.placeholder = 'Nombre y dos apellidos';
+    var grupo = el('select'); grupo.id = 'nube-grupo';
+    var op0 = el('option', null, 'Elige tu grupo'); op0.value = ''; grupo.appendChild(op0);
+    GRUPOS.forEach(function (g) { var o = el('option', null, g); o.value = g; grupo.appendChild(o); });
+    var codigo = el('input'); codigo.type = 'text'; codigo.id = 'nube-codigo'; codigo.inputMode = 'numeric'; codigo.maxLength = 4; codigo.autocomplete = 'off'; codigo.placeholder = '4 cifras';
+    if (!obligatorio) {
+      nombre.value = id.nombre || '';
+      grupo.value = GRUPOS.indexOf(id.grupo) > -1 ? id.grupo : '';
+      codigo.value = id.codigo || '';
+    }
+    var aviso = el('p', 'nube-aviso', avisoInicial || '');
+    var aceptar = boton('boton', 'Guardar y continuar');
+    var fila = el('div', 'botones');
+    fila.appendChild(aceptar);
+    if (!obligatorio && identidad()) {
+      var cancelar = boton('boton boton-sec', 'Cancelar');
+      cancelar.addEventListener('click', cerrar);
+      fila.appendChild(cancelar);
+    }
+    caja.appendChild(el('h3', null, 'Identifícate'));
+    caja.appendChild(el('p', null, 'Para que tu trabajo llegue a tu profesora tienes que identificarte. Escribe siempre el mismo nombre y el mismo código en todos los módulos: con ellos recuperarás lo que ya habías escrito aunque el ordenador lo borre.'));
+    [['nube-nombre', 'Nombre y apellidos', nombre], ['nube-grupo', 'Grupo', grupo], ['nube-codigo', 'Código personal (inventa 4 cifras y no lo olvides)', codigo]].forEach(function (f) {
+      var l = el('label', null, f[1]); l.htmlFor = f[0];
+      caja.appendChild(l);
+      caja.appendChild(f[2]);
+    });
+    caja.appendChild(aviso);
+    caja.appendChild(fila);
+    fondo.appendChild(caja);
+    document.body.appendChild(fondo);
+    nombre.focus();
+
+    function cerrar() { if (fondo.parentNode) { fondo.parentNode.removeChild(fondo); } }
+    aceptar.addEventListener('click', function () {
+      var n = nombre.value.replace(/\s+/g, ' ').trim();
+      var c = codigo.value.replace(/\D/g, '');
+      if (n.split(' ').length < 2) { aviso.textContent = 'Escribe tu nombre y al menos un apellido.'; return; }
+      if (!grupo.value) { aviso.textContent = 'Elige tu grupo.'; return; }
+      if (c.length !== 4) { aviso.textContent = 'El código debe tener 4 cifras.'; return; }
+      var anterior = identidad();
+      var otra = anterior && (norm(anterior.nombre) !== norm(n) || anterior.codigo !== c);
+      if (otra) { cambiarDePersona(anterior); }
+      guardarIdentidad({ nombre: n, grupo: grupo.value, codigo: c });
+      marcarConfirmada();
+      cerrar();
+      recuperar(!!otra);
+    });
+  }
+
+  /* Al abrir el primer módulo de la sesión, la alumna confirma quién es */
+  function confirmar() {
+    var id = identidad();
+    var fondo = el('div', 'nube-fondo');
+    var caja = el('div', 'nube-dialogo');
+    var si = boton('boton', 'Sí, soy yo');
+    var no = boton('boton boton-sec', 'No, soy otra persona');
+    caja.appendChild(el('h3', null, '¿Eres tú?'));
+    var p = el('p'); p.appendChild(el('strong', null, id.nombre)); p.appendChild(document.createTextNode(id.grupo ? ' · ' + id.grupo : ''));
+    caja.appendChild(p);
+    caja.appendChild(el('p', null, 'Tu trabajo se enviará a tu profesora con este nombre.'));
+    var fila = el('div', 'botones'); fila.appendChild(si); fila.appendChild(no);
+    caja.appendChild(fila);
+    fondo.appendChild(caja);
+    document.body.appendChild(fondo);
+    si.focus();
+    function cerrar() { fondo.parentNode.removeChild(fondo); }
+    si.addEventListener('click', function () { cerrar(); marcarConfirmada(); recuperar(false); });
+    no.addEventListener('click', function () { cerrar(); dialogo(true); });
+  }
+
+  /* Trae de la hoja lo que la alumna ya había escrito en este módulo, rellena lo que falte aquí y envía lo nuevo */
+  function recuperar(recargar) {
+    var id = identidad();
+    pintar('recuperando');
+    var registrar = true;
+    try { registrar = sessionStorage.getItem(M.PFX + 'nube-recargada') !== '1'; sessionStorage.removeItem(M.PFX + 'nube-recargada'); } catch (e) { /* nada */ }
+    fetch(ENDPOINT, { method: 'POST', body: JSON.stringify({ accion: 'recuperar', modulo: MODULO, alumna: id.nombre, grupo: id.grupo, codigo: id.codigo, registrar: registrar }) })
+      .then(function (r) { return r.json(); })
+      .then(function (res) {
+        if (res && res.error === 'codigo') {
+          pintar('codigo');
+          dialogo(false, 'Ese nombre ya está registrado con otro código. Revisa tu código.');
+          return;
+        }
+        if (!res || !res.ok) { throw new Error('sin respuesta'); }
+        if (res.nombre && res.nombre !== id.nombre) { id.nombre = res.nombre; guardarIdentidad(id); }
+        var nube = res.datos || {};
+        Object.keys(nube).forEach(function (k) { enviado[k] = nube[k]; });
+        if (recargar) { recargarPagina(); return; }
+        var traidas = 0;
+        Object.keys(nube).forEach(function (k) {
+          var f = campo(k);
+          if (f && f.tipo === 'Texto' && !(M.leer('w-' + k) || '').trim() && nube[k]) { M.escribirSinAviso('w-' + k, nube[k]); traidas++; }
+        });
+        clavesConValor().forEach(function (k) { if (valor(k) !== nube[k]) { pendientes[k] = true; } });
+        if (traidas) {
+          enviarYa();
+          recargarPagina();
+          return;
+        }
+        enviar();
+      })
+      .catch(function () {
+        if (recargar) { recargarPagina(); return; }
+        pintar('error');
+        if (temporizador) { clearTimeout(temporizador); }
+        temporizador = setTimeout(function () { recuperar(false); }, 60000);
+      });
+  }
+
+  function recargarPagina() {
+    try { sessionStorage.setItem(M.PFX + 'nube-recargada', '1'); } catch (e) { /* nada */ }
+    bloqueado = true;
+    window.location.reload();
+  }
+
+  function colocar() {
+    if (!barra || !M.mininav) { return; }
+    var h = M.mininav.offsetHeight;
+    barra.style.bottom = h + 'px';
+    document.body.style.paddingBottom = (h + barra.offsetHeight + 16) + 'px';
+  }
+
+  /* Traduce la clave guardada en el navegador al campo que se envía */
+  function claveDeCampo(key) {
+    var m;
+    if ((m = /^w-(.+)$/.exec(key))) { return m[1]; }
+    if ((m = /^s-(.+)-\d+$/.exec(key))) { return 'nota-' + m[1]; }
+    if ((m = /^g-(.+)$/.exec(key))) { return m[1]; }
+    if ((m = /^q-(.+)$/.exec(key))) { return m[1]; }
+    return null;
+  }
+
+  function montar() {
+    M = window.MOTOR;
+    if (!M || !M.campos) { return; }
+    IDPFX = M.PFX.replace(/m\d+-$/, '');
+    ENDPOINT = ENDPOINTS[IDPFX] || '';
+    GRUPOS = GRUPOS_CURSO[IDPFX] || [];
+    MODULO = M.modulo;
+    activo = /^https:\/\/script\.google\.com\/macros\/s\/.+\/exec$/.test(ENDPOINT);
+    if (!activo) { return; }
+    M.alGuardar = function (key) {
+      var k = claveDeCampo(key);
+      if (!k || !campo(k) || !identidad() || bloqueado) { return; }
+      if (enviado[k] === valor(k)) { return; }
+      pendientes[k] = true;
+      programar(ESPERA);
+    };
+    barra = el('div', 'nube');
+    var interior = el('div', 'nube-in');
+    nombreTxt = el('b', 'nube-nombre');
+    estado = el('span', 'nube-estado');
+    btnEnviar = boton('nube-btn', 'Enviar ahora');
+    btnCambiar = boton('nube-btn', 'Identificarme');
+    btnEnviar.addEventListener('click', function () {
+      clavesConValor().forEach(function (k) { pendientes[k] = true; });
+      enviar();
+    });
+    btnCambiar.addEventListener('click', function () { dialogo(false); });
+    interior.appendChild(nombreTxt);
+    interior.appendChild(estado);
+    var botones = el('span'); botones.appendChild(btnEnviar); botones.appendChild(btnCambiar);
+    interior.appendChild(botones);
+    barra.appendChild(interior);
+    document.body.appendChild(barra);
+    window.addEventListener('resize', colocar);
+
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') { enviarYa(); } });
+    window.addEventListener('pagehide', function () { enviarYa(); });
+    window.addEventListener('online', function () { if (Object.keys(pendientes).length) { enviar(); } });
+
+    if (identidad()) {
+      pintar('ok');
+      if (yaConfirmada()) { setTimeout(function () { recuperar(false); }, 600); }
+      else { setTimeout(confirmar, 600); }
+    } else {
+      pintar('sin');
+      setTimeout(function () { dialogo(true); }, 600);
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function () { setTimeout(montar, 0); });
+  } else {
+    setTimeout(montar, 0);
   }
 })();
 
